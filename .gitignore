@@ -1,0 +1,278 @@
+# ============================================================
+# COROLLA TRIP COMPUTER
+# .gitignore
+# ============================================================
+
+
+# ============================================================
+# PlatformIO
+# ============================================================
+
+.pio/
+.pioenvs/
+.piolibdeps/
+libdeps/
+
+
+# ============================================================
+# ESP-IDF
+# ============================================================
+
+# Configuração gerada localmente
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+
+# Builds
+build/
+managed_components/
+
+# Também cobre builds dentro dos dois firmwares
+firmware/**/build/
+firmware/**/managed_components/
+
+
+# ============================================================
+# C / C++
+# ============================================================
+
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+
+*.elf
+*.bin
+*.hex
+*.map
+
+*.exe
+*.out
+
+*.d
+*.gcda
+*.gcno
+*.gcov
+
+
+# ============================================================
+# VS Code / IDEs
+# ============================================================
+
+.vscode/
+.idea/
+
+*.code-workspace
+
+# Configurações locais de C/C++
+compile_commands.json
+
+
+# ============================================================
+# Python / scripts auxiliares
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.venv/
+venv/
+env/
+
+
+# ============================================================
+# Testes / cobertura
+# ============================================================
+
+coverage/
+htmlcov/
+test-results/
+test_output/
+
+.coverage
+.coverage.*
+
+*.lcov
+
+
+# ============================================================
+# Logs / temporários
+# ============================================================
+
+*.log
+
+*.tmp
+*.temp
+*.bak
+*.old
+
+*.swp
+*.swo
+
+*~
+.~lock.*
+
+tmp/
+temp/
+
+
+# ============================================================
+# Secrets / ambiente local
+# ============================================================
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+secrets/
+credentials/
+
+
+# ============================================================
+# Sistema operacional
+# ============================================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+.directory
+.Trash-*
+
+
+# ============================================================
+# KiCad - arquivos temporários / backups
+# ============================================================
+
+*.bak
+*.bck
+*.kicad_prl
+
+*-backups/
+_autosave-*
+*.lck
+
+# Arquivos de trava do KiCad
+~$*
+*.kicad_sch.lck
+*.kicad_pcb.lck
+
+# Saídas geradas para fabricação
+hardware/kicad/output/
+hardware/kicad/outputs/
+hardware/kicad/gerbers/
+hardware/kicad/fabrication/
+
+# Arquivos exportados
+*.gbr
+*.gbrjob
+*.drl
+*.pos
+*.bom.csv
+
+
+# ============================================================
+# Arquivos gerados / exportações de hardware
+# ============================================================
+
+hardware/**/output/
+hardware/**/outputs/
+hardware/**/generated/
+
+hardware/**/*.zip
+
+
+# ============================================================
+# Documentação contextual da IA
+# ============================================================
+
+# Arquivos raiz usados como contexto/orientação para agentes
+AGENTS.md
+MANIFEST.md
+
+# Contexto técnico usado durante o desenvolvimento
+docs/PROJECT_CONTEXT.md
+docs/ARCHITECTURE.md
+docs/SOFTWARE_REQUIREMENTS.md
+docs/HARDWARE_OVERVIEW.md
+docs/SIGNAL_CONTRACTS.md
+docs/CALIBRATION.md
+docs/BENCH_TESTING.md
+docs/TESTING_STRATEGY.md
+docs/CODING_STANDARDS.md
+docs/AI_GUIDELINES.md
+docs/ROADMAP.md
+docs/OPEN_QUESTIONS.md
+docs/DECISIONS.md
+docs/REPOSITORY_STRUCTURE.md
+docs/BOOTSTRAP_PROMPT.md
+
+# Caso sejam criados outros arquivos explicitamente locais
+docs/context/
+docs/contexto/
+docs/private/
+docs/local/
+
+
+# ============================================================
+# Arquivos locais de agentes / IAs
+# ============================================================
+
+.claude/
+.cursor/
+.cline/
+.roo/
+.aider/
+.continue/
+
+aider.chat.history.md
+.aider*
+AI_NOTES.md
+LOCAL_CONTEXT.md
+
+
+# ============================================================
+# Arquivos que DEVEM continuar versionados
+# ============================================================
+
+!README.md
+
+# Documentação realmente útil para quem clonar o projeto
+!docs/BUILD_AND_FLASH.md
+
+# Configuração reproduzível do ESP-IDF
+!firmware/trip-computer/sdkconfig.defaults
+!firmware/vehicle-simulator/sdkconfig.defaults
+
+# Configurações de estilo do projeto
+!.clang-format
+!.editorconfig
+
+# GitHub Actions
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
+!.github/workflows/*.yaml

@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: trip-computer native tests
+        working-directory: firmware/trip-computer
+        run: pio test -e native
+      - name: vehicle-simulator native tests
+        working-directory: firmware/vehicle-simulator
+        run: pio test -e native
