@@ -15,14 +15,14 @@ if (-not (Test-Path $python)) {
     & python -m venv (Join-Path $PSScriptRoot '.venv')
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao criar o ambiente Python.' }
 }
-& $python -c 'import esptool, serial' 2>$null
+& $python -c "import sys; from importlib.util import find_spec as f; sys.exit(not (f('esptool') and f('serial')))"
 if ($LASTEXITCODE -ne 0) {
     & $python -m pip install --quiet --disable-pip-version-check 'esptool==5.7.0'
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar o esptool. Confira a internet.' }
 }
 
 if (-not $Porta) {
-    $portas = @(& $python -c 'from serial.tools import list_ports as l; [print(p.device, p.description, sep="|") for p in l.comports() if p.vid]')
+    $portas = @(& $python -c "from serial.tools import list_ports as l; [print(p.device + '|' + p.description) for p in l.comports() if p.vid]")
     if ($portas.Count -eq 0) { throw 'Nenhuma placa encontrada. Confira o cabo USB (precisa ser de dados) e o driver.' }
     if ($portas.Count -gt 1) {
         $portas | ForEach-Object { Write-Host "  $_" }
