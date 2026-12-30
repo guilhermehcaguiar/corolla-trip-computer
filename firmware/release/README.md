@@ -1,0 +1,47 @@
+# Gravar as placas sem compilar
+
+Firmwares da bancada, versão 0.2.0. Só para a protoboard; não ligar no carro.
+
+## No notebook (Windows)
+
+1. Instale o [Git](https://git-scm.com/download/win) e o
+   [Python](https://www.python.org/downloads/) (marque **Add python.exe to PATH**).
+2. No PowerShell:
+
+```powershell
+git clone https://github.com/guilhermehcaguiar/corolla-trip-computer.git
+cd corolla-trip-computer\firmware\release
+```
+
+3. Com as placas soltas da protoboard, conecte **só o ESP32-S3**, na USB marcada
+   UART ou COM, e grave:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\gravar.ps1 s3
+```
+
+4. Desconecte o S3, conecte **só o ESP32-C3** e grave:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\gravar.ps1 c3
+```
+
+O script recusa a gravação se a placa conectada não for a escolhida.
+
+## Conferir
+
+Acrescente `-Monitor` ao comando da placa. Para sair, `Ctrl+]`.
+
+- S3: aperte RST. Aparece `corolla-trip-computer v0.2.0 boot OK`.
+- C3: digite `help` e tecle Enter. Aparece a lista de comandos.
+
+Com as duas placas ligadas, informe a porta: `-Porta COM5`.
+
+## Se não funcionar
+
+- **Nenhuma placa encontrada:** troque o cabo (alguns só carregam). No S3, pode faltar
+  o driver do conversor USB: CH343 ou CP210x, conforme o chip da placa.
+- **Não gravou:** segure BOOT, toque RST, solte BOOT e repita.
+
+Para alterar o código, é preciso compilar: `docs/BUILD_AND_FLASH.md`. Depois de compilar,
+copie `bootloader.bin`, `partitions.bin` e `firmware.bin` de `.pio/build/<env>/` para cá.

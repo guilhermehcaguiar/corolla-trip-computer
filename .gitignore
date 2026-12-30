@@ -276,3 +276,6 @@ LOCAL_CONTEXT.md
 !.github/workflows/
 !.github/workflows/*.yml
 !.github/workflows/*.yaml
+
+# Firmwares prontos para gravar sem compilar
+!firmware/release/**/*.bin
