@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 
 namespace corolla {
@@ -12,7 +13,7 @@ namespace domain {
 // can never be used as if they were definitive (AGENTS.md rule 4/5).
 
 struct FuelCalibrationPoint {
-    float adcValue = 0.0F;  // TODO(measurement): define ADC units (raw/volts).
+    float adcValue = 0.0F;  // Volts at the ADC pin.
     float liters = 0.0F;
 };
 
@@ -34,8 +35,13 @@ struct InjectorCalibration {
     // TODO(measurement): measure flow rate and dead time on the bench.
     float flowRateCcMin = 0.0F;
     float deadTimeMs = 0.0F;
+    // Injectors represented by the single monitored one.
+    uint32_t injectorCount = 4U;
 
-    bool isValid() const { return flowRateCcMin > 0.0F; }
+    bool isValid() const {
+        return std::isfinite(flowRateCcMin) && flowRateCcMin > 0.0F &&
+               std::isfinite(deadTimeMs) && deadTimeMs >= 0.0F && injectorCount > 0U;
+    }
 };
 
 struct FuelCalibration {
@@ -46,7 +52,27 @@ struct FuelCalibration {
     // Total tank is confirmed at 50 L; usable liters near reserve is TBD.
     float totalTankLiters = 50.0F;
 
-    bool isValid() const { return pointCount > 0U && totalTankLiters > 0.0F; }
+    // Interpolation needs at least two points, strictly increasing in voltage and
+    // monotonic in volume (a real float may rise or fall with the level).
+    bool isValid() const {
+        if (pointCount < 2U || pointCount > points.size() || !(totalTankLiters > 0.0F)) {
+            return false;
+        }
+        const bool rising = points[pointCount - 1U].liters > points[0].liters;
+        for (uint8_t i = 0U; i < pointCount; ++i) {
+            const FuelCalibrationPoint& point = points[i];
+            if (!std::isfinite(point.adcValue) || !std::isfinite(point.liters) ||
+                point.liters < 0.0F || point.liters > totalTankLiters) {
+                return false;
+            }
+            if (i > 0U && (point.adcValue <= points[i - 1U].adcValue ||
+                           (rising ? point.liters <= points[i - 1U].liters
+                                   : point.liters >= points[i - 1U].liters))) {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 struct CalibrationConfig {

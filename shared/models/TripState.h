@@ -14,6 +14,10 @@ struct TripState {
     float averageConsumptionKmL = 0.0F;
     float fuelUsedLiters = 0.0F;
     float estimatedRangeKm = 0.0F;
+    // A result is only meaningful when its flag is set; the UI shows "--" otherwise.
+    bool instantConsumptionValid = false;
+    bool averageConsumptionValid = false;
+    bool estimatedRangeValid = false;
 };
 
 }  // namespace corolla

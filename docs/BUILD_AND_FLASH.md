@@ -54,6 +54,24 @@ cd firmware/trip-computer
 pio device monitor -e esp32s3
 ```
 
+The S3 logs every signal once per second.
+
+## Bench simulator console (ESP32-C3)
+
+`pio device monitor -e esp32c3`, then type a command and Enter. It starts in `ref`.
+
+| Command | Effect |
+|---|---|
+| `ref` | SPD 10 Hz, RPM 20 Hz, INJ 10 Hz / 2 ms (S3 reads 60 km/h, 600 rpm, 2.0 ms) |
+| `rpm N`, `speed N`, `inj N` | set rpm, km/h or ms |
+| `ill on`, `ill off` | illumination input |
+| `scenario idle\|city\|highway\|acceleration\|deceleration\|manual` | play a scenario |
+| `cut speed\|rpm\|inj`, `restore ...` | simulate or repair a broken wire |
+| `status`, `help` | show the current output or the commands |
+
+Both sides use the bench-only scaling in `shared/protocols/BenchProfile.h` and
+`src/config/BenchCalibration.h`. Neither is a vehicle calibration.
+
 ## Tests (host, no hardware needed)
 
 Domain/shared logic is compiled against the host toolchain with Unity:
@@ -68,6 +86,11 @@ pio test -e native
 
 PlatformIO treats each `test/test_<name>/` directory as a separate test program;
 each must define its own `main()` (Unity).
+
+## OLED screen previews
+
+`python scripts/preview_screens.py` (needs Pillow) draws every screen on the PC with
+the firmware code and saves PNGs in `hardware/mockups/oled/`.
 
 ## CI
 

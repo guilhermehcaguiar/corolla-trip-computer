@@ -1,0 +1,448 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "7bf97dbb-e935-4672-ab20-a910edd0228f")
+	(paper "A4")
+	(lib_symbols)
+	(wire
+		(pts
+			(xy 162.56 29.21) (xy 166.37 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12ffe276-5179-4a66-bbab-ce75d64bb4a5")
+	)
+	(wire
+		(pts
+			(xy 160.02 72.39) (xy 160.02 24.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "170e730b-2857-409d-a15c-953ccc9a8525")
+	)
+	(wire
+		(pts
+			(xy 163.83 31.75) (xy 166.37 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32929a22-509b-4913-a25b-6648842ca76d")
+	)
+	(wire
+		(pts
+			(xy 157.48 80.01) (xy 163.83 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37f6d38a-8e9a-4e39-a426-008ec939ca6f")
+	)
+	(wire
+		(pts
+			(xy 157.48 74.93) (xy 161.29 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d89f9e7-fb92-4bbc-bb4c-60193db9b01e")
+	)
+	(wire
+		(pts
+			(xy 165.1 35.56) (xy 165.1 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f82bb8d-1594-4d0e-bef3-81d5add7ad51")
+	)
+	(wire
+		(pts
+			(xy 165.1 71.12) (xy 172.72 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71085d60-a61b-45e8-bf8b-baf5a3fb9bc4")
+	)
+	(wire
+		(pts
+			(xy 161.29 74.93) (xy 161.29 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d354593-5940-4e6c-97f8-6563201a3c87")
+	)
+	(wire
+		(pts
+			(xy 166.37 35.56) (xy 165.1 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d38f783-ec8b-48a7-aa35-daf240ad495d")
+	)
+	(wire
+		(pts
+			(xy 163.83 80.01) (xy 163.83 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af95ab80-1fa7-4256-86d0-cb7d41d2ba06")
+	)
+	(wire
+		(pts
+			(xy 157.48 72.39) (xy 160.02 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb01d0e9-c42e-4edb-b98f-734e619aa11b")
+	)
+	(wire
+		(pts
+			(xy 161.29 26.67) (xy 166.37 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6d3bb68-3258-4420-9cff-901706329c7a")
+	)
+	(wire
+		(pts
+			(xy 157.48 77.47) (xy 162.56 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dfcbe1df-a266-4040-9c7b-7c487bd4c0bb")
+	)
+	(wire
+		(pts
+			(xy 162.56 77.47) (xy 162.56 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0c6fc2c-9655-4fa6-a962-692b3842cd74")
+	)
+	(wire
+		(pts
+			(xy 160.02 24.13) (xy 166.37 24.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ffd7e360-ae6b-45c0-98b0-133897958486")
+	)
+	(sheet
+		(at 166.37 21.59)
+		(size 52.07 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "42e68cdb-8d19-4ec4-ac59-756a4b895b0a")
+		(property "Sheetname" "02_ESP32_DISPLAY"
+			(at 166.37 20.8784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "A02_ESP32_DISPLAY.kicad_sch"
+			(at 166.37 46.3046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "RPM_IN" input
+			(at 166.37 26.67 180)
+			(uuid "d83370c9-2c6d-4ecc-ba50-9340779cb408")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "ILL_IN" input
+			(at 166.37 31.75 180)
+			(uuid "92cf4585-946a-4b2a-a5b7-a69d40b8878b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "INJ_IN" input
+			(at 166.37 29.21 180)
+			(uuid "600824b2-e728-4eec-a496-d42a2cdc91f1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SPD_IN" input
+			(at 166.37 24.13 180)
+			(uuid "8463e55c-bf9c-42ec-9ad3-e2498293383b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "FUEL_ADC" input
+			(at 166.37 35.56 180)
+			(uuid "72d8cf3a-1a9d-4195-97b7-27d725d5ddd2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "Corolla_Trip_Computer"
+				(path "/7bf97dbb-e935-4672-ab20-a910edd0228f"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 172.72 69.85)
+		(size 69.85 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "956c50e9-2241-4fc3-8915-7e103c4315c8")
+		(property "Sheetname" "04_FUEL_INPUT"
+			(at 172.72 69.1384 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "04_FUEL_INPUT.kicad_sch"
+			(at 172.72 98.3746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "FUEL_ADC" output
+			(at 172.72 71.12 180)
+			(uuid "2df20ebf-3968-4c7f-9a34-d14c005ed355")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "Corolla_Trip_Computer"
+				(path "/7bf97dbb-e935-4672-ab20-a910edd0228f"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 55.88 20.32)
+		(size 58.42 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c47a688f-398f-4022-9005-f53d0d230746")
+		(property "Sheetname" "01_POWER"
+			(at 55.88 19.6084 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "01_POWER.kicad_sch"
+			(at 55.88 45.0346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "Corolla_Trip_Computer"
+				(path "/7bf97dbb-e935-4672-ab20-a910edd0228f"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 102.87 69.85)
+		(size 54.61 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "faec9b8d-3456-43eb-aee2-3544261dd8c4")
+		(property "Sheetname" "03_DIGITAL_INPUTS"
+			(at 102.87 69.1384 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "03_DIGITAL_INPUTS.kicad_sch"
+			(at 102.87 95.8346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "ILL_IN" output
+			(at 157.48 80.01 0)
+			(uuid "0b3e79b8-3192-491d-a0fb-1939f9813d45")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RPM_IN" output
+			(at 157.48 74.93 0)
+			(uuid "2ce9b66c-bd5e-4ee5-b4da-381116b16294")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "INJ_IN" output
+			(at 157.48 77.47 0)
+			(uuid "0692f93d-0ba1-4f9e-99b3-5b82fe9938f4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SPD_IN" output
+			(at 157.48 72.39 0)
+			(uuid "79199f4f-47e0-4e27-9aeb-7ea34bde6c2a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "Corolla_Trip_Computer"
+				(path "/7bf97dbb-e935-4672-ab20-a910edd0228f"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
