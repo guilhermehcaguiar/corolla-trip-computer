@@ -21,6 +21,7 @@
 | Gravação da viagem na memória | OK: restaurou 26,67 km e salvou 27,81, 28,73 e 29,47 km |
 | Combustível (potenciômetro) | OK, de 0 a 50 L |
 | Tela OLED e botões | OK, conferidos visualmente |
+| Autonomia | Demora a acompanhar o consumo: requisito ainda não atendido |
 
 ## Comandos com valor fixo
 
@@ -118,15 +119,57 @@ Conferidos visualmente pelo operador:
 - Os toques longos funcionam.
 - O toque simultâneo nos dois botões funciona.
 
+## Autonomia
+
+**Problema encontrado:** com o tanque em 10 L, a autonomia não batia com a média da tela. O cálculo é
+refeito 10 vezes por segundo, mas usa o consumo **recente** (peso maior para os últimos 10 km), que
+não aparece na tela. Zerar a viagem zera a média e mantém o consumo recente, de propósito.
+
+Registros lidos da memória do S3, em um trânsito simulado de cerca de 4 km/L:
+
+| Situação | Média da viagem | Consumo recente | Autonomia com 10 L |
+|---|---|---|---|
+| Viagem zerada pelo botão, 2 min depois | 4,20 km/L | 19,62 km/L | 196 km |
+| Memória da viagem apagada, 1 min depois | 3,70 km/L | 3,70 km/L | 37 km |
+
+O consumo recente estava alto por causa do modo `ref` do C3 (60 km/h, 600 rpm e 2 ms), que equivale a
+62,5 km/L. Esse modo serve para conferir sinais, não para avaliar consumo.
+
+### Tanque fixo e média variando
+
+Simulação no PC com o código de cálculo do S3 (não é leitura da placa), com o tanque fixo em 10 L:
+
+| Minuto | Cenário | Consumo no minuto | Média da viagem | Autonomia |
+|---|---|---|---|---|
+| 1 | trânsito | 4,0 km/L | 4,0 km/L | 40 km |
+| 5 | trânsito | 3,8 km/L | 4,1 km/L | 41 km |
+| 6 | cidade | 8,1 km/L | 4,9 km/L | 49 km |
+| 10 | cidade | 8,1 km/L | 6,0 km/L | 61 km |
+| 11 | estrada | 13,1 km/L | 7,4 km/L | 78 km |
+| 15 | estrada | 13,1 km/L | 9,9 km/L | 110 km |
+| 16 | trânsito, com a viagem zerada | 4,1 km/L | 4,1 km/L | 105 km |
+| 30 | trânsito | 3,8 km/L | 4,1 km/L | 72 km |
+| 75 | trânsito | 3,8 km/L | 4,1 km/L | 49 km |
+
+A autonomia muda a cada minuto, mas demora a chegar ao valor certo. No trânsito, uma hora depois de
+zerar a viagem, ela ainda mostrava 49 km em vez de cerca de 41 km.
+
+### Requisito
+
+**A autonomia deve se atualizar a cada minuto, acompanhando a média de consumo.** Ainda **não atendido**
+no firmware 0.2.0. Sem mudança no código, o atraso também acontecerá no carro.
+
 ## Conclusão
 
-A bancada está funcionando, sem testes pendentes nesta lista:
+A bancada está funcionando, com dois pontos em aberto:
 
 - **Placas:** S3 e C3 gravados com a versão 0.2.0 e se comunicando.
 - **Comandos do C3:** todos testados; os inválidos são recusados.
 - **Tela, botões e combustível:** funcionando.
 
-**Em aberto:** o atraso na velocidade ao sair do zero ou trocar de cenário. Não impede o uso da
+**Em aberto 1:** a autonomia deve acompanhar o consumo a cada minuto (ver a seção Autonomia).
+
+**Em aberto 2:** o atraso na velocidade ao sair do zero ou trocar de cenário. Não impede o uso da
 bancada, mas deve ser investigado antes de qualquer uso no carro. Parte do atraso provavelmente
 vem do simulador, então o primeiro passo é separar o que é do C3 e o que é do S3.
 
