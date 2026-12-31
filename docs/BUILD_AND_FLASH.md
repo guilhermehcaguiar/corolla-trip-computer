@@ -69,6 +69,15 @@ The S3 logs every signal once per second.
 | `cut speed\|rpm\|inj`, `restore ...` | simulate or repair a broken wire |
 | `status`, `help` | show the current output or the commands |
 
+Traffic runs from the PC instead (needs pyserial and the C3 monitor closed):
+
+```sh
+python scripts/simulate_traffic.py light   # ~7 km/L, gears stretched to 4000-5000 rpm
+python scripts/simulate_traffic.py heavy   # ~4 km/L, stop and go up to 30 km/h
+```
+
+Ctrl+C stops it and leaves the C3 idling. `--calc` only prints the expected averages.
+
 Both sides use the bench-only scaling in `shared/protocols/BenchProfile.h` and
 `src/config/BenchCalibration.h`. Neither is a vehicle calibration.
 

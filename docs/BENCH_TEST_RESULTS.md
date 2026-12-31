@@ -171,7 +171,8 @@ no firmware 0.2.0. Sem mudança no código, o atraso também acontecerá no carr
 6. **Modo inicial do C3 irreal para consumo:** `ref` equivale a 62,5 km/L e distorce a média e a
    autonomia se ficar ligado.
 7. **O C3 volta ao modo `ref` quando reinicia,** o que aconteceu ao abrir a porta serial.
-8. **Não há cenário de trânsito no C3:** os usados aqui rodam por um programa no PC, fora do repositório.
+8. **Não há cenário de trânsito no C3:** os usados aqui rodam pelo PC, com
+   `scripts/simulate_traffic.py`, e param se o cabo for desligado.
 9. **Combustível oscila cerca de 1 L** com a bancada parada, o que também mexe na autonomia.
 
 ## Melhorias a fazer
