@@ -19,8 +19,8 @@
 | Pulsos perdidos no S3 (`dropped`) | 0 |
 | Reinícios inesperados | Nenhum (só o reinício do início do teste) |
 | Gravação da viagem na memória | OK: restaurou 26,67 km e salvou 27,81, 28,73 e 29,47 km |
-| Combustível (potenciômetro) | OK na posição testada; os picos do primeiro teste não se repetiram |
-| Tela OLED e botões | **Não verificados**: a serial não mostra o estado deles |
+| Combustível (potenciômetro) | OK, de 0 a 50 L |
+| Tela OLED e botões | OK, conferidos visualmente |
 
 ## Comandos com valor fixo
 
@@ -83,30 +83,39 @@ Um ciclo completo de cada, comparado uma vez por segundo.
 As leituras do C3 e do S3 não são simultâneas, então alguma diferença é esperada enquanto os
 valores mudam. O corte de injeção em `deceleration` e `city` apareceu corretamente como `no-pulses`.
 
-## Pontos de atenção
+## Ponto de atenção
 
-1. **Velocidade atrasada na saída e nas trocas de cenário.** Em 4 leituras o S3 ficou fora da
-   faixa esperada:
+**Velocidade atrasada na saída e nas trocas de cenário.** Em 4 leituras o S3 ficou fora da
+faixa esperada:
 
-   | Cenário | Leitura | C3 | S3 |
-   |---|---|---|---|
-   | `acceleration` | 2ª | 15,5 km/h | 3,4 km/h |
-   | `deceleration` | 1ª | 94,2 km/h | 3,3 km/h |
-   | `city` | 1ª | 2,1 km/h | 12,9 km/h |
-   | `city` | 3ª | 11,2 km/h | 3,5 km/h |
+| Cenário | Leitura | C3 | S3 |
+|---|---|---|---|
+| `acceleration` | 2ª | 15,5 km/h | 3,4 km/h |
+| `deceleration` | 1ª | 94,2 km/h | 3,3 km/h |
+| `city` | 1ª | 2,1 km/h | 12,9 km/h |
+| `city` | 3ª | 11,2 km/h | 3,5 km/h |
 
-   Causa provável, pela leitura do código: perto de 3 km/h há um pulso a cada 2 s. O C3 termina
-   o pulso em andamento antes de adotar a nova velocidade, e o S3 só atualiza quando chegam novos
-   pulsos. Na parada, o S3 leva até 2 s para mostrar zero. Nos valores fixos não houve erro.
+Causa provável, pela leitura do código: perto de 3 km/h há um pulso a cada 2 s. O C3 termina
+o pulso em andamento antes de adotar a nova velocidade, e o S3 só atualiza quando chegam novos
+pulsos. Na parada, o S3 leva até 2 s para mostrar zero. Nos valores fixos não houve erro.
 
-2. **Combustível: picos só no primeiro teste.** Houve dois picos isolados de 3,190 V nos
-   primeiros 50 s, e a base subiu de cerca de 2,63 V para 2,69 V. O potenciômetro foi tocado
-   durante esse teste, o que é a causa provável.
+## Combustível
 
-   Repetição sem comandos, por cerca de 40 s (41 leituras): 2,691 a 2,770 V, mediana de 2,694 V,
-   44,5 a 45,4 L, sem picos. Resta uma oscilação de até 0,08 V, que muda a leitura em cerca de 1 L.
+- **Estabilidade:** 41 leituras em cerca de 40 s, com a bancada parada: 2,691 a 2,770 V, mediana de
+  2,694 V, 44,5 a 45,4 L. A oscilação é de até 0,08 V, cerca de 1 L.
+- **Curso completo:** ao girar o potenciômetro de ponta a ponta, a tela foi de 0 a 50 L.
+  Conferido visualmente, sem registro da serial.
 
-## Pendências
+As leituras de combustível feitas durante o teste dos comandos foram descartadas, porque o
+potenciômetro foi tocado.
 
-- Confirmar visualmente a tela OLED, que não acendeu nas primeiras tentativas, e testar os botões.
-- Percorrer todo o curso do potenciômetro.
+## Tela e botões
+
+Conferidos visualmente pelo operador:
+
+- A tela acende e mostra a abertura ao apertar RST.
+- Toque curto no botão direito avança a tela; no esquerdo, volta.
+
+## Não testado
+
+- Toque longo e toque simultâneo nos botões (apagar a tela, zerar a viagem, menu).
