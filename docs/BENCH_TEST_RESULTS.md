@@ -115,7 +115,8 @@ Conferidos visualmente pelo operador:
 
 - A tela acende e mostra a abertura ao apertar RST.
 - Toque curto no botão direito avança a tela; no esquerdo, volta.
+- Os toques longos funcionam.
 
 ## Não testado
 
-- Toque longo e toque simultâneo nos botões (apagar a tela, zerar a viagem, menu).
+- Toque simultâneo nos dois botões (abre o menu e seleciona).
