@@ -143,6 +143,8 @@ placa, mas não substituem o teste físico.
 
 ## Próximos passos para o carro
 
+Etapas detalhadas e situação de cada uma: `docs/PASSO_A_PASSO.md`. Ferramenta disponível: só multímetro.
+
 1. Medir no carro: pulsos por km, pulsos por volta, vazão e tempo morto dos injetores, curva da boia e
    litros restantes quando o marcador chega a 0.
 2. Medir a forma e a tensão de cada sinal antes de projetar a entrada.
