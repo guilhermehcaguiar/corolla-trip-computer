@@ -19,7 +19,7 @@
 | Pulsos perdidos no S3 (`dropped`) | 0 |
 | Reinícios inesperados | Nenhum (só o reinício do início do teste) |
 | Gravação da viagem na memória | OK: restaurou 26,67 km e salvou 27,81, 28,73 e 29,47 km |
-| Combustível (potenciômetro) | Funciona, com dois picos a investigar |
+| Combustível (potenciômetro) | OK na posição testada; os picos do primeiro teste não se repetiram |
 | Tela OLED e botões | **Não verificados**: a serial não mostra o estado deles |
 
 ## Comandos com valor fixo
@@ -99,12 +99,14 @@ valores mudam. O corte de injeção em `deceleration` e `city` apareceu corretam
    o pulso em andamento antes de adotar a nova velocidade, e o S3 só atualiza quando chegam novos
    pulsos. Na parada, o S3 leva até 2 s para mostrar zero. Nos valores fixos não houve erro.
 
-2. **Combustível com picos.** Mediana de 2,694 V (cerca de 44,7 L), mas houve dois picos isolados
-   de 3,190 V nos primeiros 50 s, e a base subiu de cerca de 2,63 V para 2,69 V. O filtro do S3
-   reduziu o efeito, mas a leitura em litros variou de 43,4 a 50,0 L. Possíveis causas: mau contato
-   ou toque no potenciômetro. Falta repetir com a bancada parada e conferir RV1, R1 e C1.
+2. **Combustível: picos só no primeiro teste.** Houve dois picos isolados de 3,190 V nos
+   primeiros 50 s, e a base subiu de cerca de 2,63 V para 2,69 V. O potenciômetro foi tocado
+   durante esse teste, o que é a causa provável.
+
+   Repetição sem comandos, por cerca de 40 s (41 leituras): 2,691 a 2,770 V, mediana de 2,694 V,
+   44,5 a 45,4 L, sem picos. Resta uma oscilação de até 0,08 V, que muda a leitura em cerca de 1 L.
 
 ## Pendências
 
 - Confirmar visualmente a tela OLED, que não acendeu nas primeiras tentativas, e testar os botões.
-- Repetir o teste de combustível e percorrer todo o curso do potenciômetro.
+- Percorrer todo o curso do potenciômetro.
