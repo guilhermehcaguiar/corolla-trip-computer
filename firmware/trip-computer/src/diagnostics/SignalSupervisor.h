@@ -35,7 +35,9 @@ public:
         faults_.injector = lineDownMs_ >= kKeyOffMs ||
                            dryMs_ >= kFuelCutLimitMs;
 
-        faults_.fuel = sample.fuelWireOpen || vehicle.fuelStatus != SignalStatus::kValid;
+        updateEmptyTank(sample, vehicle, deltaMs);
+        faults_.fuel = sample.fuelWireOpen || vehicle.fuelStatus != SignalStatus::kValid ||
+                       emptyRunningMs_ >= kEmptyRunningLimitMs;
         return faults_;
     }
 
@@ -49,10 +51,27 @@ public:
     static constexpr float kMovingKph = 10.0F;
     static constexpr uint32_t kNoRpmLimitMs = 3000U;
     static constexpr uint32_t kFuelCutLimitMs = 60000U;
+    static constexpr float kEmptyLiters = 0.5F;
+    static constexpr float kNotEmptyLiters = 1.0F;
+    static constexpr uint32_t kEmptyRunningLimitMs = 600000U;
 
 private:
     static uint32_t add(uint32_t total, uint32_t delta) {
         return total > UINT32_MAX - delta ? UINT32_MAX : total + delta;
+    }
+
+    // With a really empty tank the engine dies. If it keeps turning, the sender is wrong.
+    // The count pauses with the engine off and restarts once the tank reads fuel again.
+    void updateEmptyTank(const AcquisitionSample& sample, const VehicleState& vehicle,
+                         uint32_t deltaMs) {
+        if (sample.fuelWireOpen || vehicle.fuelStatus != SignalStatus::kValid) {
+            return;  // Already a fault of its own: says nothing about the level.
+        }
+        if (vehicle.fuelLiters > kNotEmptyLiters) {
+            emptyRunningMs_ = 0U;
+        } else if (vehicle.fuelLiters < kEmptyLiters && sample.rpm.active) {
+            emptyRunningMs_ = add(emptyRunningMs_, deltaMs);
+        }
     }
 
     void updateSpeed(const AcquisitionSample& sample, const VehicleState& vehicle,
@@ -100,6 +119,7 @@ private:
     uint32_t dryMs_ = 0U;
     uint32_t onlyInjectionMs_ = 0U;
     uint32_t lineDownMs_ = 0U;
+    uint32_t emptyRunningMs_ = 0U;
 };
 
 }  // namespace corolla

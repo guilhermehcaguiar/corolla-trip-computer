@@ -22,6 +22,7 @@ inline domain::CalibrationConfig makeBenchCalibration() {
     config.fuel.points[3] = {2.30F, 37.5F};
     config.fuel.points[4] = {3.00F, 50.0F};
     config.fuel.pointCount = 5U;
+    config.fuel.fullMarginVolts = 0.35F;  // The potentiometer reaches the 3.3 V rail.
     return config;
 }
 

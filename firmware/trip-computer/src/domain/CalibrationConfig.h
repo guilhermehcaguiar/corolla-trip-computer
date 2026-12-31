@@ -51,6 +51,8 @@ struct FuelCalibration {
     uint8_t pointCount = 0U;
     // Total tank is confirmed at 50 L; usable liters near reserve is TBD.
     float totalTankLiters = 50.0F;
+    // How far past the full end still reads as full, instead of a fault.
+    float fullMarginVolts = 0.10F;
 
     // Interpolation needs at least two points, strictly increasing in voltage and
     // monotonic in volume (a real float may rise or fall with the level).

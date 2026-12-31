@@ -1,8 +1,8 @@
 # Gravar as placas sem compilar
 
-Firmwares da bancada: S3 na versão 0.3.1 e C3 na 0.3.0. Só para a protoboard; não ligar no carro.
+Firmwares da bancada: S3 na versão 0.3.2 e C3 na 0.3.0. Só para a protoboard; não ligar no carro.
 
-**Já está com a 0.3.0? Grave só o S3.** Vindo da 0.2.0, grave as duas placas: o sinal do injetor mudou na 0.3.0. Com versões misturadas, o
+**Já está com a 0.3.0 ou a 0.3.1? Grave só o S3.** Vindo da 0.2.0, grave as duas placas: o sinal do injetor mudou na 0.3.0. Com versões misturadas, o
 consumo sai errado. A viagem salva pela 0.2.0 é descartada.
 
 ## No notebook (Linux)
@@ -47,7 +47,7 @@ O script recusa a gravação se a placa conectada não for a escolhida.
 
 Acrescente `-Monitor` ao comando da placa. Para sair, `Ctrl+]`.
 
-- S3: aperte RST. Aparece `corolla-trip-computer v0.3.1 boot OK`.
+- S3: aperte RST. Aparece `corolla-trip-computer v0.3.2 boot OK`.
 - C3: digite `help` e tecle Enter. Aparece a lista de comandos.
 
 Com as duas placas ligadas, informe a porta: `-Porta COM5`.

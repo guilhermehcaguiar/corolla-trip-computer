@@ -8,7 +8,7 @@ namespace corolla {
 struct BuildInfo {
     static constexpr uint8_t kMajor = 0U;
     static constexpr uint8_t kMinor = 3U;
-    static constexpr uint8_t kPatch = 1U;
+    static constexpr uint8_t kPatch = 2U;
     static constexpr const char* kFirmwareName = "corolla-trip-computer";
 };
 

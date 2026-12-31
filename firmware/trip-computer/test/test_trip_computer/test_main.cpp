@@ -87,12 +87,13 @@ void test_reference_stimuli() {
 
 void test_nothing_connected_shows_no_data() {
     Bench bench;
+    bench.fuelWireOpen = true;
     bench.run(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
     const VehicleState& vehicle = bench.state.vehicle;
     TEST_ASSERT_TRUE(vehicle.speedStatus == SignalStatus::kNoSignal);
     TEST_ASSERT_TRUE(vehicle.rpmStatus == SignalStatus::kNoSignal);
     TEST_ASSERT_TRUE(vehicle.injectorStatus == SignalStatus::kNoSignal);
-    TEST_ASSERT_TRUE(vehicle.fuelStatus == SignalStatus::kOutOfRange);
+    TEST_ASSERT_TRUE(vehicle.fuelStatus == SignalStatus::kNoSignal);
     TEST_ASSERT_FALSE(bench.state.trip.instantConsumptionValid);
     TEST_ASSERT_FALSE(bench.state.trip.averageConsumptionValid);
     TEST_ASSERT_FALSE(bench.state.trip.estimatedRangeValid);
@@ -265,6 +266,41 @@ void test_loose_injector_does_not_poison_the_averages() {
     TEST_ASSERT_TRUE(bench.state.trip.distanceKm > distanceKm + 16.0F);
 }
 
+void test_empty_tank_is_a_fault_only_if_the_engine_keeps_running() {
+    Bench bench;
+    bench.run(60.0F, 16.667F, 93.333F, 46.667F, 3.4F);
+    bench.run(590.0F, 16.667F, 93.333F, 46.667F, 3.4F, 0.0F);
+    TEST_ASSERT_FALSE(bench.anyFault);
+    TEST_ASSERT_TRUE(bench.state.vehicle.fuelStatus == SignalStatus::kValid);
+    TEST_ASSERT_FLOAT_WITHIN(0.1F, 0.0F, bench.state.vehicle.fuelLiters);
+    TEST_ASSERT_FLOAT_WITHIN(1.0F, 0.0F, bench.state.trip.estimatedRangeKm);
+    bench.run(20.0F, 16.667F, 93.333F, 46.667F, 3.4F, 0.0F);
+    TEST_ASSERT_TRUE(bench.state.system.faults.fuel);
+    TEST_ASSERT_TRUE(bench.state.vehicle.fuelStatus == SignalStatus::kNoSignal);
+    TEST_ASSERT_FALSE(bench.state.trip.estimatedRangeValid);
+    bench.run(5.0F, 16.667F, 93.333F, 46.667F, 3.4F, 0.9F);  // The sender works again.
+    TEST_ASSERT_FALSE(bench.state.system.faults.any());
+    TEST_ASSERT_TRUE(bench.state.vehicle.fuelStatus == SignalStatus::kValid);
+}
+
+void test_running_out_of_fuel_is_not_a_fault() {
+    Bench bench;
+    bench.run(300.0F, 0.0F, 26.7F, 13.3F, 2.6F, 0.0F);
+    bench.run(1800.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);  // The engine died.
+    TEST_ASSERT_FALSE(bench.anyFault);
+    bench.run(5.0F, 0.0F, 26.7F, 13.3F, 2.6F, 0.9F);  // Refuelled: the count restarts.
+    bench.run(590.0F, 0.0F, 26.7F, 13.3F, 2.6F, 0.0F);
+    TEST_ASSERT_FALSE(bench.anyFault);
+}
+
+void test_potentiometer_ends_are_not_faults() {
+    Bench bench;
+    bench.run(30.0F, 0.0F, 26.7F, 13.3F, 2.6F, 0.0F);
+    bench.run(30.0F, 0.0F, 26.7F, 13.3F, 2.6F, 3.3F);
+    TEST_ASSERT_FALSE(bench.anyFault);
+    TEST_ASSERT_FLOAT_WITHIN(0.1F, 50.0F, bench.state.vehicle.fuelLiters);
+}
+
 void test_uncalibrated_unit_shows_nothing() {
     Bench bench{domain::CalibrationConfig{}};
     bench.run(10.0F, 10.0F, 20.0F, 10.0F, 2.0F);
@@ -282,7 +318,8 @@ void test_fuel_curve_falling_and_limits() {
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 25.0F, domain::interpolateFuel(fuel, 1.5F).liters);
     TEST_ASSERT_FLOAT_WITHIN(0.01F, 50.0F, domain::interpolateFuel(fuel, 0.45F).liters);
     TEST_ASSERT_TRUE(domain::interpolateFuel(fuel, 0.2F).status == SignalStatus::kOutOfRange);
-    TEST_ASSERT_TRUE(domain::interpolateFuel(fuel, 3.0F).status == SignalStatus::kOutOfRange);
+    TEST_ASSERT_TRUE(domain::interpolateFuel(fuel, 3.0F).status == SignalStatus::kValid);
+    TEST_ASSERT_EQUAL_FLOAT(0.0F, domain::interpolateFuel(fuel, 3.0F).liters);
     TEST_ASSERT_TRUE(domain::interpolateFuel(fuel, NAN).status == SignalStatus::kNoSignal);
 }
 
@@ -302,6 +339,9 @@ int main() {
     RUN_TEST(test_normal_driving_raises_no_fault);
     RUN_TEST(test_slow_speed_wire_loss_shows_up_when_the_car_moves);
     RUN_TEST(test_loose_injector_does_not_poison_the_averages);
+    RUN_TEST(test_empty_tank_is_a_fault_only_if_the_engine_keeps_running);
+    RUN_TEST(test_running_out_of_fuel_is_not_a_fault);
+    RUN_TEST(test_potentiometer_ends_are_not_faults);
     RUN_TEST(test_uncalibrated_unit_shows_nothing);
     RUN_TEST(test_fuel_curve_falling_and_limits);
     return UNITY_END();

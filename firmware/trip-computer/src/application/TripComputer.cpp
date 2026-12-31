@@ -130,6 +130,9 @@ void TripComputer::updateSignals(const AcquisitionSample& sample, uint32_t delta
     if (faults.injector) {
         vehicle.injectorStatus = SignalStatus::kNoSignal;
     }
+    if (faults.fuel && vehicle.fuelStatus == SignalStatus::kValid) {
+        vehicle.fuelStatus = SignalStatus::kNoSignal;  // Reads empty, but the engine runs.
+    }
 }
 
 void TripComputer::updateTrip() {
