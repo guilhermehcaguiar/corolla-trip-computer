@@ -55,6 +55,22 @@ void test_tracker_ignores_glitches_and_stray_falls() {
     TEST_ASSERT_FALSE(tracker.read(1300U).active);  // One pulse gives no frequency.
 }
 
+void test_tracker_reports_a_loose_wire_and_never_counts_it() {
+    PulseTracker tracker(4000U, 500000U);
+    const uint64_t end = feed(tracker, 1000U, 10, 100000U, 2000U);
+    TEST_ASSERT_FALSE(tracker.read(end + 1000000U).heldActive);  // Resting: fuel cut.
+    tracker.onEdge(true, end);
+    TEST_ASSERT_FALSE(tracker.read(end + 100000U).heldActive);
+    TEST_ASSERT_TRUE(tracker.read(end + 600000U).heldActive);
+    tracker.onEdge(false, end + 60000000U);
+    TEST_ASSERT_FALSE(tracker.read(end + 60000001U).heldActive);
+    TEST_ASSERT_EQUAL_UINT64(20000U, tracker.read(end + 60000001U).totalHighUs);
+
+    PulseTracker neverConnected(4000U, 500000U);
+    neverConnected.onLevel(true);
+    TEST_ASSERT_TRUE(neverConnected.read(600000U).heldActive);
+}
+
 void test_ring_keeps_order_and_counts_overflow() {
     EdgeRing<4> ring;
     for (uint64_t i = 0U; i < 6U; ++i) {
@@ -102,6 +118,7 @@ int main() {
     RUN_TEST(test_tracker_measures_reference_injector);
     RUN_TEST(test_tracker_never_freezes_after_signal_loss);
     RUN_TEST(test_tracker_ignores_glitches_and_stray_falls);
+    RUN_TEST(test_tracker_reports_a_loose_wire_and_never_counts_it);
     RUN_TEST(test_ring_keeps_order_and_counts_overflow);
     RUN_TEST(test_buttons);
     return UNITY_END();

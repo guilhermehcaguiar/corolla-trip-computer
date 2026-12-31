@@ -163,7 +163,8 @@ void drawBoot(Canvas& canvas, const UiView& view) {
 
 void drawMain(Canvas& canvas, const DashboardState& state) {
     Text text;
-    canvas.left(kSmall, 0, 9, "BANCADA");
+    // Stays after the alert is closed, until the signal returns.
+    canvas.left(kSmall, 0, 9, state.system.faults.any() ? "! FALHA" : "BANCADA");
     canvas.icon(icons::kCar, 48, 2);
     format(text, known(state.vehicle.speedStatus), state.vehicle.speedKph, 0.0F);
     canvas.right(kSmall, kWidth, 9, "km/h");
@@ -355,6 +356,38 @@ void drawSystem(Canvas& canvas, const SystemState& system) {
     row(canvas, 53, "Memória livre", text, "kB");
 }
 
+void drawAlert(Canvas& canvas, const SignalFaults& faults) {
+    canvas.box(0, 0, kWidth, 15);
+    canvas.color(0);
+    canvas.center(kTitle, 64, 12, "! FALHA DE SINAL !");
+    canvas.color(1);
+    struct Entry {
+        const char* name;
+        bool lost;
+    };
+    const Entry entries[] = {{"Velocidade", faults.speed},
+                             {"Rotação", faults.rpm},
+                             {"Injetor", faults.injector},
+                             {"Boia", faults.fuel}};
+    int count = 0;
+    for (const Entry& entry : entries) {
+        count += entry.lost ? 1 : 0;
+    }
+    int shown = 0;
+    for (const Entry& entry : entries) {
+        if (!entry.lost) {
+            continue;
+        }
+        if (count == 1) {
+            canvas.center(kBig, 64, 39, entry.name);
+        } else {
+            canvas.left(kTitle, shown % 2 == 0 ? 2 : 68, 29 + shown / 2 * 14, entry.name);
+        }
+        ++shown;
+    }
+    canvas.center(kText, 64, 60, "Fio solto? Verifique");
+}
+
 void drawConfirm(Canvas& canvas) {
     canvas.frame(4, 8, 120, 48);
     canvas.center(kTitle, 64, 24, "Zerar a viagem?");
@@ -376,6 +409,10 @@ bool renderScreen(u8g2_struct* u8g2, const DashboardState& state, const UiView& 
             canvas.center(kText, 64, 44, "Computador de Bordo");
             canvas.center(kSmall, 64, 58, version);
         }
+        return canvas.fits();
+    }
+    if (view.alert) {
+        drawAlert(canvas, state.system.faults);
         return canvas.fits();
     }
     if (view.confirmReset) {
@@ -423,6 +460,9 @@ bool renderScreen(u8g2_struct* u8g2, const DashboardState& state, const UiView& 
     if (static_cast<uint8_t>(view.screen) >= 1U &&
         static_cast<uint8_t>(view.screen) < kCarouselCount) {
         pageDots(canvas, view.screen);
+        if (state.system.faults.any()) {
+            canvas.left(kTiny, 2, 62, "! falha");
+        }
     }
     return canvas.fits();
 }

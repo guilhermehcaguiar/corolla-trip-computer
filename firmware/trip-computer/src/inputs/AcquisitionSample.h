@@ -14,6 +14,7 @@ struct AcquisitionSample {
     PulseReading injector;
     float fuelVolts = 0.0F;
     bool fuelVoltsValid = false;
+    bool fuelWireOpen = false;
     bool illuminationOn = false;
     uint32_t droppedEdges = 0U;
     uint64_t timestampUs = 0U;

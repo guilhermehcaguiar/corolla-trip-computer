@@ -14,6 +14,7 @@ class PulseInputs {
 public:
     void begin();
     bool pop(EdgeEvent& event) { return ring_.pop(event); }
+    bool level(PulseChannel channel) const;
     uint32_t droppedEdges() const { return ring_.dropped(); }
 
 private:

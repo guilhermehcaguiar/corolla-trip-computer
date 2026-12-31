@@ -24,8 +24,23 @@ void UiController::tick(uint32_t nowMs) {
     }
 }
 
+void UiController::setFaults(const SignalFaults& faults) {
+    if (faults.worseThan(faults_)) {
+        view_.alert = true;
+        view_.displayOn = true;
+        view_.confirmReset = false;
+    } else if (!faults.any()) {
+        view_.alert = false;
+    }
+    faults_ = faults;
+}
+
 UiAction UiController::onEvent(UiEvent event, uint32_t nowMs) {
     if (event == UiEvent::kNone || view_.boot != BootStage::kDone) {
+        return UiAction::kNone;
+    }
+    if (view_.alert) {
+        view_.alert = false;
         return UiAction::kNone;
     }
     if (!view_.displayOn) {

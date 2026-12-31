@@ -39,6 +39,15 @@ inline PulseTrain squareWave(float frequencyHz) {
     return {periodUs, periodUs / 2U};
 }
 
+// A car cannot stop at once: speed drops at most this much, so that only a wire that
+// really comes loose looks like one to the S3.
+constexpr float kMaxBrakingKphPerS = 30.0F;
+
+inline float limitBraking(float currentKph, float targetKph, uint32_t deltaMs) {
+    const float floorKph = currentKph - kMaxBrakingKphPerS * static_cast<float>(deltaMs) / 1000.0F;
+    return targetKph > floorKph ? targetKph : floorKph;
+}
+
 inline PulseTrain speedTrain(const SimState& state) {
     return squareWave(state.speedKph * static_cast<float>(bench::kPulsesPerKm) / 3600.0F);
 }

@@ -110,6 +110,17 @@ void test_all_screens_fit() {
     UiView confirm = at(Screen::kTrip);
     confirm.confirmReset = true;
     draw("16_zerar", sampleState(), confirm);
+
+    UiView alert = at(Screen::kMain);
+    alert.alert = true;
+    DashboardState faulty = sampleState();
+    faulty.system.faults.injector = true;
+    draw("17_alerta", faulty, alert);
+    faulty.system.faults = {true, true, true, true};
+    draw("18_alertas", faulty, alert);
+    for (int i = 0; i < 12; ++i) {
+        draw((std::string(kNames[i]) + "_falha").c_str(), faulty, at(static_cast<Screen>(i)));
+    }
 }
 
 void test_no_data_and_extremes_fit() {
@@ -175,6 +186,25 @@ void test_display_off_wakes_without_acting() {
     TEST_ASSERT_TRUE(ui.view().screen == Screen::kMain);
 }
 
+void test_new_fault_opens_an_alert_that_any_button_closes() {
+    UiController ui = booted();
+    SignalFaults faults{};
+    ui.onEvent(UiEvent::kRightLong, 3000U);  // Display off.
+    faults.injector = true;
+    ui.setFaults(faults);
+    TEST_ASSERT_TRUE(ui.view().alert && ui.view().displayOn);
+    ui.onEvent(UiEvent::kRightShort, 3100U);
+    TEST_ASSERT_FALSE(ui.view().alert);
+    TEST_ASSERT_TRUE(ui.view().screen == Screen::kMain);
+    ui.setFaults(faults);
+    TEST_ASSERT_FALSE(ui.view().alert);  // Already acknowledged.
+    faults.fuel = true;
+    ui.setFaults(faults);
+    TEST_ASSERT_TRUE(ui.view().alert);
+    ui.setFaults({});
+    TEST_ASSERT_FALSE(ui.view().alert);
+}
+
 void test_menu_reaches_settings_and_back() {
     UiController ui = booted();
     ui.onEvent(UiEvent::kBoth, 3000U);
@@ -201,6 +231,7 @@ int main() {
     RUN_TEST(test_carousel_wraps_both_ways);
     RUN_TEST(test_reset_needs_confirmation);
     RUN_TEST(test_display_off_wakes_without_acting);
+    RUN_TEST(test_new_fault_opens_an_alert_that_any_button_closes);
     RUN_TEST(test_menu_reaches_settings_and_back);
     return UNITY_END();
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 #include "protocols/SignalContracts.h"
@@ -65,6 +66,12 @@ public:
                 set(800.0F + 2200.0F * k, 100.0F * k, k > 0.1F ? 0.0F : 2.6F);
                 break;
             }
+            case SimScenario::kTrafficLight:
+                play(kLightTraffic, t);
+                break;
+            case SimScenario::kTrafficHeavy:
+                play(kHeavyTraffic, t);
+                break;
             case SimScenario::kManual:
                 break;
         }
@@ -81,6 +88,52 @@ public:
     SimScenario scenario() const { return scenario_; }
 
 private:
+    struct Phase {
+        float seconds;
+        float fromKph;
+        float toKph;
+        float fromRpm;
+        float toRpm;
+        float pulseMs;
+    };
+    // Same shapes as scripts/simulate_traffic.py: about 4 and 7 km/L.
+    static constexpr Phase kHeavyTraffic[] = {
+        {4.0F, 0.0F, 15.0F, 900.0F, 1700.0F, 4.0F},   {5.0F, 15.0F, 15.0F, 1300.0F, 1300.0F, 2.8F},
+        {3.0F, 15.0F, 0.0F, 1300.0F, 800.0F, 0.0F},   {10.0F, 0.0F, 0.0F, 800.0F, 800.0F, 2.6F},
+        {7.0F, 0.0F, 30.0F, 1000.0F, 2300.0F, 4.5F},  {8.0F, 30.0F, 30.0F, 1700.0F, 1700.0F, 2.8F},
+        {5.0F, 30.0F, 0.0F, 1700.0F, 800.0F, 0.0F},   {8.0F, 0.0F, 0.0F, 800.0F, 800.0F, 2.6F},
+    };
+    static constexpr Phase kLightTraffic[] = {
+        {3.0F, 0.0F, 15.0F, 1000.0F, 2200.0F, 4.7F},  {3.0F, 15.0F, 30.0F, 1500.0F, 2200.0F, 4.7F},
+        {4.0F, 30.0F, 45.0F, 1600.0F, 2200.0F, 4.7F}, {22.0F, 45.0F, 45.0F, 1700.0F, 1700.0F, 3.2F},
+        {7.0F, 45.0F, 0.0F, 1700.0F, 800.0F, 0.0F},   {6.0F, 0.0F, 0.0F, 800.0F, 800.0F, 2.6F},
+        {3.0F, 0.0F, 15.0F, 1000.0F, 2200.0F, 4.7F},  {3.0F, 15.0F, 30.0F, 1500.0F, 2200.0F, 4.7F},
+        {4.0F, 30.0F, 45.0F, 1600.0F, 2200.0F, 4.7F}, {22.0F, 45.0F, 45.0F, 1700.0F, 1700.0F, 3.2F},
+        {7.0F, 45.0F, 0.0F, 1700.0F, 800.0F, 0.0F},   {6.0F, 0.0F, 0.0F, 800.0F, 800.0F, 2.6F},
+        // First, second and third gears stretched to 4000-5000 rpm.
+        {3.0F, 0.0F, 35.0F, 1200.0F, 5000.0F, 8.0F},  {4.0F, 35.0F, 65.0F, 2900.0F, 4800.0F, 8.0F},
+        {3.0F, 65.0F, 75.0F, 3300.0F, 4000.0F, 8.0F}, {18.0F, 75.0F, 60.0F, 2300.0F, 1900.0F, 2.6F},
+        {9.0F, 60.0F, 0.0F, 1900.0F, 800.0F, 0.0F},   {6.0F, 0.0F, 0.0F, 800.0F, 800.0F, 2.6F},
+    };
+
+    template <size_t N>
+    void play(const Phase (&phases)[N], float seconds) {
+        float total = 0.0F;
+        for (const Phase& phase : phases) {
+            total += phase.seconds;
+        }
+        float t = cycle(seconds, total);
+        for (const Phase& phase : phases) {
+            if (t < phase.seconds) {
+                const float k = t / phase.seconds;
+                set(phase.fromRpm + (phase.toRpm - phase.fromRpm) * k,
+                    phase.fromKph + (phase.toKph - phase.fromKph) * k, phase.pulseMs);
+                return;
+            }
+            t -= phase.seconds;
+        }
+    }
+
     static float cycle(float seconds, float period) {
         return seconds - period * static_cast<float>(static_cast<uint32_t>(seconds / period));
     }

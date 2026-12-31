@@ -15,6 +15,8 @@ enum class SimScenario : uint8_t {
     kAcceleration,
     kDeceleration,
     kManual,
+    kTrafficLight,
+    kTrafficHeavy,
 };
 
 }  // namespace sim

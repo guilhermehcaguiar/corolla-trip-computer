@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "models/SystemState.h"
 #include "processing/ButtonGesture.h"
 
 namespace corolla {
@@ -36,6 +37,7 @@ struct UiView {
     uint8_t settingsIndex = 0U;
     Brightness brightness = Brightness::kAuto;
     bool confirmReset = false;
+    bool alert = false;
     bool displayOn = true;
 };
 
@@ -47,6 +49,8 @@ class UiController {
 public:
     UiAction onEvent(UiEvent event, uint32_t nowMs);
     void tick(uint32_t nowMs);
+    // A new fault opens the alert at once, even with the display off. Any button closes it.
+    void setFaults(const SignalFaults& faults);
     const UiView& view() const { return view_; }
 
     static constexpr uint32_t kDotsEndMs = 500U;
@@ -62,6 +66,7 @@ private:
     void back();
 
     UiView view_{};
+    SignalFaults faults_{};
     uint32_t confirmStartMs_ = 0U;
 };
 

@@ -23,7 +23,7 @@ constexpr unsigned kTickMs = 50U;
 void printHelp() {
     std::printf(
         "rpm <0-8000> | speed <0-220 km/h> | inj <0-20 ms> | ill on|off\n"
-        "scenario idle|city|highway|acceleration|deceleration|manual\n"
+        "scenario idle|city|highway|acceleration|deceleration|light|heavy|manual\n"
         "cut speed|rpm|inj      simulate a broken wire\n"
         "restore speed|rpm|inj  reconnect it\n"
         "ref                    10 Hz SPD, 20 Hz RPM, 10 Hz / 2 ms INJ\n"
@@ -42,7 +42,7 @@ extern "C" void app_main(void) {
 
     static sim::PulseGenerator speed(pins::kSpeed);
     static sim::PulseGenerator rpm(pins::kRpm);
-    static sim::PulseGenerator injector(pins::kInjector);
+    static sim::PulseGenerator injector(pins::kInjector, bench::kInjectorActiveLow);
     static sim::UsbConsole console;
     static sim::ScenarioPlayer player;
 
@@ -59,13 +59,21 @@ extern "C" void app_main(void) {
     console.begin();
     printHelp();
 
+    // Plausible consumption from power-on; "ref" is only meant for checking signals.
+    player.start(sim::SimScenario::kHighway, 0U);
+    float speedKph = 0.0F;
+    uint32_t lastMs = 0U;
+
     for (;;) {
         const char* const line = console.poll(kTickMs);
         const uint32_t nowMs = static_cast<uint32_t>(esp_timer_get_time() / 1000);
         const sim::CommandResult result =
             line == nullptr ? sim::CommandResult::kIgnored : sim::runCommand(line, player, nowMs);
 
-        const sim::SimState& state = player.state(nowMs);
+        sim::SimState state = player.state(nowMs);
+        speedKph = sim::limitBraking(speedKph, state.speedKph, nowMs - lastMs);
+        state.speedKph = speedKph;
+        lastMs = nowMs;
         const sim::PulseTrain speedTrain =
             player.silenced().speed ? sim::PulseTrain{} : sim::speedTrain(state);
         const sim::PulseTrain rpmTrain =
@@ -75,6 +83,7 @@ extern "C" void app_main(void) {
         speed.set(speedTrain);
         rpm.set(rpmTrain);
         injector.set(injectorTrain);
+        injector.setUnplugged(player.silenced().injector);
         gpio_set_level(illumination, state.illuminationOn ? 1U : 0U);
 
         if (result == sim::CommandResult::kHelp) {

@@ -12,7 +12,7 @@ namespace domain {
 class RangeEngine {
 public:
     // TODO(open_question): recent window and unusable reserve are bench choices.
-    explicit RangeEngine(float windowKm = 10.0F, float unusableLiters = 0.0F)
+    explicit RangeEngine(float windowKm = 2.5F, float unusableLiters = 0.0F)
         : windowKm_(windowKm), unusableLiters_(unusableLiters) {}
 
     void update(double deltaKm, double deltaLiters) {

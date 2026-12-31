@@ -54,22 +54,24 @@ cd firmware/trip-computer
 pio device monitor -e esp32s3
 ```
 
-The S3 logs every signal once per second.
+The S3 logs every signal, the averages and the range once per second (-1 means "--"),
+plus a `loose wire?` warning while an input looks disconnected.
 
 ## Bench simulator console (ESP32-C3)
 
-`pio device monitor -e esp32c3`, then type a command and Enter. It starts in `ref`.
+`pio device monitor -e esp32c3`, then type a command and Enter. It starts in
+`scenario highway` (about 13 km/L).
 
 | Command | Effect |
 |---|---|
-| `ref` | SPD 10 Hz, RPM 20 Hz, INJ 10 Hz / 2 ms (S3 reads 60 km/h, 600 rpm, 2.0 ms) |
+| `ref` | signal check only, 62 km/L: SPD 10 Hz, RPM 20 Hz, INJ 10 Hz / 2 ms (S3 reads 60 km/h, 600 rpm, 2.0 ms) |
 | `rpm N`, `speed N`, `inj N` | set rpm, km/h or ms |
 | `ill on`, `ill off` | illumination input |
-| `scenario idle\|city\|highway\|acceleration\|deceleration\|manual` | play a scenario |
+| `scenario idle\|city\|highway\|acceleration\|deceleration\|light\|heavy\|manual` | play a scenario |
 | `cut speed\|rpm\|inj`, `restore ...` | simulate or repair a broken wire |
 | `status`, `help` | show the current output or the commands |
 
-Traffic runs from the PC instead (needs pyserial and the C3 monitor closed):
+`light` and `heavy` are traffic at about 7 and 4 km/L. They can also run from the PC (needs pyserial and the C3 monitor closed):
 
 ```sh
 python scripts/simulate_traffic.py light   # ~7 km/L, gears stretched to 4000-5000 rpm

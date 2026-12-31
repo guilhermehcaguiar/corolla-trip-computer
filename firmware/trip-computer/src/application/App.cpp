@@ -4,6 +4,7 @@
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "protocols/BenchProfile.h"
 #include "esp_timer.h"
 #include "freertos/task.h"
 #include "ui/Screens.h"
@@ -18,6 +19,7 @@ constexpr uint32_t kLogPeriodMs = 1000U;
 // Flash wear: at most one write per minute, and only when the trip moved.
 constexpr uint32_t kCheckpointMs = 60000U;
 constexpr double kCheckpointMinKm = 0.05;
+constexpr uint8_t kInjectorIndex = static_cast<uint8_t>(PulseChannel::kInjector);
 constexpr uint8_t kContrastDay = 255U;
 constexpr uint8_t kContrastNight = 40U;
 
@@ -86,8 +88,12 @@ void App::runInput() {
     for (;;) {
         EdgeEvent event;
         while (pulses_.pop(event)) {
-            trackers[event.channel].onEdge(event.level, event.timestampUs);
+            const bool inverted = event.channel == kInjectorIndex && bench::kInjectorActiveLow;
+            trackers[event.channel].onEdge(event.level != inverted, event.timestampUs);
         }
+        trackers[kInjectorIndex].onLevel(pulses_.level(PulseChannel::kInjector) !=
+                                         bench::kInjectorActiveLow);
+        fuelAdc_.testWire(nowMs());
         if (nowMs() - lastSampleMs >= kSamplePeriodMs) {
             lastSampleMs += kSamplePeriodMs;
             sample.timestampUs = static_cast<uint64_t>(esp_timer_get_time());
@@ -95,6 +101,7 @@ void App::runInput() {
             sample.rpm = trackers[1].read(sample.timestampUs);
             sample.injector = trackers[2].read(sample.timestampUs);
             sample.fuelVoltsValid = fuelAdc_.readVolts(sample.fuelVolts);
+            sample.fuelWireOpen = fuelAdc_.wireOpen();
             sample.illuminationOn = digital_.illuminationOn();
             sample.droppedEdges = pulses_.droppedEdges();
             xQueueOverwrite(sampleBox_, &sample);
@@ -115,6 +122,7 @@ void App::runApplication() {
         const uint32_t now = nowMs();
         if (xQueueReceive(sampleBox_, &sample, 0U) == pdTRUE) {
             state = computer_.process(sample);
+            ui_.setFaults(state.system.faults);
         }
         ui_.tick(now);
         const UiAction action =
@@ -196,6 +204,25 @@ void App::logStatus(const AcquisitionSample& sample, const DashboardState& state
              static_cast<double>(sample.fuelVolts), static_cast<double>(vehicle.fuelLiters),
              statusName(vehicle.fuelStatus), vehicle.illuminationOn ? "on" : "off",
              static_cast<unsigned long>(sample.droppedEdges));
+
+    // -1 stands for the "--" on the display.
+    const TripState& trip = state.trip;
+    const auto shown = [](bool valid, float value) {
+        return valid ? static_cast<double>(value) : -1.0;
+    };
+    ESP_LOGI(LogTag::kTrip, "%.2f km %lu s %.4f L", static_cast<double>(trip.distanceKm),
+             static_cast<unsigned long>(trip.elapsedSeconds),
+             static_cast<double>(trip.fuelUsedLiters));
+    ESP_LOGI(LogTag::kConsumption, "instant %.1f average %.1f km/L",
+             shown(trip.instantConsumptionValid, trip.instantConsumptionKmL),
+             shown(trip.averageConsumptionValid, trip.averageConsumptionKmL));
+    ESP_LOGI(LogTag::kRange, "%.0f km", shown(trip.estimatedRangeValid, trip.estimatedRangeKm));
+    const SignalFaults& faults = state.system.faults;
+    if (faults.any()) {
+        ESP_LOGW(LogTag::kSystem, "loose wire?%s%s%s%s", faults.speed ? " SPD" : "",
+                 faults.rpm ? " RPM" : "", faults.injector ? " INJ" : "",
+                 faults.fuel ? " FUEL" : "");
+    }
 }
 
 }  // namespace corolla

@@ -19,6 +19,8 @@ constexpr ScenarioEntry kScenarios[] = {
     {"highway", SimScenario::kHighway},
     {"acceleration", SimScenario::kAcceleration},
     {"deceleration", SimScenario::kDeceleration},
+    {"light", SimScenario::kTrafficLight},
+    {"heavy", SimScenario::kTrafficHeavy},
     {"manual", SimScenario::kManual},
 };
 

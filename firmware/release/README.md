@@ -1,6 +1,21 @@
 # Gravar as placas sem compilar
 
-Firmwares da bancada, versão 0.2.0. Só para a protoboard; não ligar no carro.
+Firmwares da bancada, versão 0.3.0. Só para a protoboard; não ligar no carro.
+
+**Grave as duas placas:** o sinal do injetor mudou na 0.3.0. Com versões misturadas, o
+consumo sai errado. A viagem salva pela 0.2.0 é descartada.
+
+## No notebook (Linux)
+
+Nesta pasta, com as duas placas ligadas (S3 em `/dev/ttyUSB0`, C3 em `/dev/ttyACM0`):
+
+```sh
+python -m venv .venv && .venv/bin/pip install esptool==5.7.0   # só na primeira vez
+.venv/bin/python -m esptool --chip esp32s3 --port /dev/ttyUSB0 --baud 460800 write-flash \
+  0x0 s3/bootloader.bin 0x8000 s3/partitions.bin 0x10000 s3/firmware.bin
+.venv/bin/python -m esptool --chip esp32c3 --port /dev/ttyACM0 --baud 460800 write-flash \
+  0x0 c3/bootloader.bin 0x8000 c3/partitions.bin 0x10000 c3/firmware.bin
+```
 
 ## No notebook (Windows)
 
@@ -32,7 +47,7 @@ O script recusa a gravação se a placa conectada não for a escolhida.
 
 Acrescente `-Monitor` ao comando da placa. Para sair, `Ctrl+]`.
 
-- S3: aperte RST. Aparece `corolla-trip-computer v0.2.0 boot OK`.
+- S3: aperte RST. Aparece `corolla-trip-computer v0.3.0 boot OK`.
 - C3: digite `help` e tecle Enter. Aparece a lista de comandos.
 
 Com as duas placas ligadas, informe a porta: `-Porta COM5`.

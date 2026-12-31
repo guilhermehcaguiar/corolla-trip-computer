@@ -55,11 +55,11 @@ public:
         return true;
     }
 
-    bool averageKmL(double distanceKm, float& out) const {
-        if (distanceKm < kMinAverageKm || fuelUsedLiters_ <= 0.0) {
+    static bool averageKmL(double distanceKm, double liters, float& out) {
+        if (distanceKm < kMinAverageKm || liters <= 0.0) {
             return false;
         }
-        const double value = distanceKm / fuelUsedLiters_;
+        const double value = distanceKm / liters;
         out = value > kMaxConsumptionKmL ? kMaxConsumptionKmL : static_cast<float>(value);
         return true;
     }

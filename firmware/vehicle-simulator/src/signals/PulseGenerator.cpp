@@ -12,7 +12,7 @@ constexpr int64_t kMinDelayUs = 20;
 
 void PulseGenerator::begin() {
     const gpio_num_t pin = static_cast<gpio_num_t>(pin_);
-    gpio_set_level(pin, 0U);
+    gpio_set_level(pin, restHigh_ ? 1U : 0U);
     gpio_config_t config{};
     config.pin_bit_mask = 1ULL << pin_;
     config.mode = GPIO_MODE_OUTPUT;
@@ -38,24 +38,33 @@ void PulseGenerator::advance() {
     const gpio_num_t pin = static_cast<gpio_num_t>(pin_);
     const int64_t nowUs = esp_timer_get_time();
     int64_t nextUs = nowUs + kIdlePollUs;
+    const uint32_t restLevel =
+        restHigh_ && !unplugged_.load(std::memory_order_relaxed) ? 1U : 0U;
 
     if (high_) {
-        gpio_set_level(pin, 0U);
+        gpio_set_level(pin, restLevel);
         high_ = false;
-        nextUs = riseUs_ + activePeriodUs_;
-    } else {
+    }
+    if (!high_) {
         const uint32_t periodUs = periodUs_.load(std::memory_order_acquire);
         const uint32_t highUs = highUs_.load(std::memory_order_relaxed);
-        if (periodUs != 0U && highUs != 0U && highUs < periodUs) {
-            gpio_set_level(pin, 1U);
-            high_ = true;
-            // Schedule from the ideal instant, so that latency does not accumulate.
-            const int64_t idealUs = riseUs_ + activePeriodUs_;
-            riseUs_ = activePeriodUs_ != 0U && nowUs - idealUs < kIdlePollUs ? idealUs : nowUs;
-            activePeriodUs_ = periodUs;
-            nextUs = riseUs_ + highUs;
+        if (periodUs == 0U || highUs == 0U || highUs >= periodUs) {
+            running_ = false;
+            gpio_set_level(pin, restLevel);
         } else {
-            activePeriodUs_ = 0U;
+            // The period is read again while resting: otherwise a car leaving at 3 km/h
+            // would hold the new speed back for up to 2 s.
+            const int64_t idealUs = running_ ? riseUs_ + periodUs : nowUs;
+            if (nowUs + kMinDelayUs < idealUs) {
+                nextUs = idealUs < nextUs ? idealUs : nextUs;
+            } else {
+                gpio_set_level(pin, restHigh_ ? 0U : 1U);
+                high_ = true;
+                // Schedule from the ideal instant, so that latency does not accumulate.
+                riseUs_ = nowUs - idealUs < kIdlePollUs ? idealUs : nowUs;
+                running_ = true;
+                nextUs = riseUs_ + highUs;
+            }
         }
     }
     const int64_t delayUs = nextUs - esp_timer_get_time();

@@ -15,6 +15,10 @@ constexpr uint32_t kInjectionsPerRevolution = 1U;
 constexpr uint32_t kInjectorCount = 4U;
 constexpr float kInjectorFlowCcMin = 200.0F;
 constexpr float kInjectorDeadTimeMs = 0.0F;
+// The injector line rests high and goes low while the injector is open, so a loose wire
+// (held low by the S3 pull-down) differs from a fuel cut (resting high).
+// TODO(measurement): the vehicle interface must preserve this; confirm the INJ waveform.
+constexpr bool kInjectorActiveLow = true;
 
 }  // namespace bench
 }  // namespace corolla

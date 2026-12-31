@@ -40,4 +40,9 @@ void PulseInputs::begin() {
     }
 }
 
+bool PulseInputs::level(PulseChannel channel) const {
+    const uint32_t pin = contexts_[static_cast<uint8_t>(channel)].pin;
+    return gpio_get_level(static_cast<gpio_num_t>(pin)) != 0;
+}
+
 }  // namespace corolla

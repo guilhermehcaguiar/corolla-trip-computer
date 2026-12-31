@@ -212,3 +212,65 @@ bancada, mas deve ser investigado antes de qualquer uso no carro. Parte do atras
 vem do simulador, então o primeiro passo é separar o que é do C3 e o que é do S3.
 
 Esta montagem e esta calibração são só para bancada: **não ligar no carro**.
+
+---
+
+# Versão 0.3.0: o que mudou por causa deste relatório
+
+> Validada por testes no PC e compilada para as duas placas. **Ainda não testada na bancada.**
+> Os resultados acima são da 0.2.0. A gravação das duas placas precisa ser feita junta.
+
+| Ponto fraco | Situação na 0.3.0 |
+|---|---|
+| 1. Autonomia lenta | Refeita a cada minuto (ou ao mudar 2 L no tanque), com média recente de 2,5 km em vez de 10 km |
+| 2. Zerar não zerava o consumo recente | Zerar a viagem recomeça também a autonomia; ela mostra `--` nos primeiros 100 m |
+| 3. Velocidade atrasada | Corrigida no C3, que esperava o pulso antigo terminar. Resta no S3 o limite natural: abaixo de 3 km/h há menos de um pulso a cada 2 s |
+| 4. Médias e autonomia fora da serial | Linhas `TRIP`, `CONS` e `RANGE` a cada segundo (-1 equivale a `--`) |
+| 5. Falha da tela | Sem solução: o OLED não responde ao S3 |
+| 6 e 7. C3 iniciava em `ref` | Inicia em `scenario highway`, cerca de 13 km/L |
+| 8. Sem cenário de trânsito | `scenario light` (cerca de 7 km/L) e `scenario heavy` (cerca de 4 km/L) |
+| 9. Combustível oscilando | Filtro mais lento; mudanças grandes continuam aparecendo na hora |
+
+## Alerta de fio solto
+
+A tela mostra **FALHA DE SINAL** com o nome da entrada, mesmo se estiver apagada. Qualquer botão
+fecha o aviso; `! FALHA` continua no painel até o sinal voltar. Os quilômetros rodados sem
+velocidade ou sem injetor ficam fora das médias.
+
+| Fio | Detecção | Limite |
+|---|---|---|
+| Combustível | cerca de 1 s, sempre | O S3 testa o fio 3 vezes por segundo |
+| Rotação | cerca de 1 s com o motor ligado | Com o motor desligado, silêncio é normal |
+| Injetor | cerca de 1 s com o motor ligado | Depende de a linha ficar em nível alto em repouso |
+| Velocidade | cerca de 0,5 s acima de uns 35 km/h | Mais devagar, só após 10 s acima de 2500 rpm: parece um carro parado |
+| Iluminação, botões e tela | Não detecta | Um fio solto é igual a "desligado" |
+
+Uma freada com as rodas travadas pode mostrar um aviso falso de velocidade. Ele some quando o
+carro volta a andar.
+
+## Conferência que falta na bancada
+
+Com `scenario highway` rodando há 1 minuto. Repor cada fio antes de soltar o próximo.
+Mexer só nos fios de sinal, nunca nos de 3V3, 5V ou GND.
+
+- [ ] As duas placas iniciam com `v0.3.0` e nenhum alerta aparece por 5 minutos
+- [ ] Soltar o fio de sinal da velocidade (S3 GPIO6): alerta `Velocidade`
+- [ ] Soltar o da rotação (GPIO7): alerta `Rotação`
+- [ ] Soltar o do injetor (GPIO15): alerta `Injetor`
+- [ ] Soltar o do combustível (GPIO1): alerta `Boia`
+- [ ] Recolocar cada fio: o alerta some sozinho
+- [ ] Girar o potenciômetro de ponta a ponta: nenhum alerta `Boia`
+- [ ] `scenario deceleration`, `city`, `light` e `heavy`, 3 minutos cada: nenhum alerta
+- [ ] Zerar a viagem em `heavy`: em 2 minutos, autonomia próxima de litros × média da tela
+
+## Para a versão do carro
+
+1. **Medir no carro** pulsos por km, pulsos por volta, vazão e tempo morto do injetor e a curva da
+   boia. Sem isso, nenhum número vale.
+2. **Placa de entrada** com proteção automotiva. Ela precisa manter a linha do injetor em nível
+   alto em repouso e baixa com o fio solto; é isso que permite o alerta imediato.
+3. **Rever os limites do alerta** com sinais reais. São escolhas de bancada.
+4. **Salvar a viagem ao desligar a chave.** Hoje perde até 1 minuto.
+5. **Mostrar os dados na multimídia** enquanto não houver caixa impressa em 3D. Ideia: o S3 cria um
+   Wi-Fi próprio e serve uma página aberta no navegador da multimídia. Falta confirmar o modelo
+   e se ela tem navegador. Nada disso está no firmware ainda.

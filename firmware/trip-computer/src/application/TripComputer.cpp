@@ -1,9 +1,19 @@
 #include "application/TripComputer.h"
 
+#include <cmath>
+
 namespace corolla {
 namespace {
 
-constexpr float kFuelFilterAlpha = 0.15F;
+// Per 100 ms sample. The slow filter hides ripple and slosh; a larger change (refuel,
+// potentiometer) is followed at once. TODO(calibration): tune on the vehicle.
+constexpr float kFuelFastAlpha = 0.15F;
+constexpr float kFuelSlowAlpha = 0.02F;
+constexpr float kFuelStepVolts = 0.15F;
+
+// The range on the display is recalculated once a minute, or after a refuel.
+constexpr uint32_t kRangeRefreshMs = 60000U;
+constexpr float kRefuelLiters = 2.0F;
 
 SignalStatus pulseStatus(const PulseReading& reading, bool calibrated, bool engineRunning) {
     if (!calibrated) {
@@ -26,10 +36,12 @@ const DashboardState& TripComputer::process(const AcquisitionSample& sample) {
     updateVehicle(sample);
     updateFuel(sample);
 
+    uint32_t deltaMs = 0U;
     // The first sample only sets the baseline for the cumulative totals.
     if (hasPrevious_ && sample.timestampUs > previous_.timestampUs) {
-        const uint32_t deltaMs = static_cast<uint32_t>(sample.timestampUs / 1000U -
-                                                       previous_.timestampUs / 1000U);
+        deltaMs = static_cast<uint32_t>(sample.timestampUs / 1000U -
+                                        previous_.timestampUs / 1000U);
+        updateSignals(sample, deltaMs);
         const bool running = sample.rpm.active || sample.speed.active;
         const double deltaKm =
             trip_.update(sample.speed.totalPulses - previous_.speed.totalPulses, deltaMs, running);
@@ -37,12 +49,18 @@ const DashboardState& TripComputer::process(const AcquisitionSample& sample) {
             consumption_.update(sample.injector.totalPulses - previous_.injector.totalPulses,
                                 sample.injector.totalHighUs - previous_.injector.totalHighUs,
                                 deltaMs);
-        range_.update(deltaKm, deltaLiters);
+        // Distance without fuel, or the opposite, would poison both averages.
+        if (!state_.system.faults.speed && !state_.system.faults.injector) {
+            averageKm_ += deltaKm;
+            averageLiters_ += deltaLiters;
+            range_.update(deltaKm, deltaLiters);
+        }
     }
     previous_ = sample;
     hasPrevious_ = true;
 
     updateTrip();
+    updateRange(deltaMs);
     state_.system.uptimeSeconds = static_cast<uint32_t>(sample.timestampUs / 1000000U);
     updateFault();
     return state_;
@@ -78,17 +96,40 @@ void TripComputer::updateVehicle(const AcquisitionSample& sample) {
 void TripComputer::updateFuel(const AcquisitionSample& sample) {
     VehicleState& vehicle = state_.vehicle;
     domain::FuelLevel level{};
-    if (sample.fuelVoltsValid) {
-        filteredFuelVolts_ = hasFuelFilter_
-                                 ? filteredFuelVolts_ +
-                                       kFuelFilterAlpha * (sample.fuelVolts - filteredFuelVolts_)
-                                 : sample.fuelVolts;
+    const bool usable = sample.fuelVoltsValid && !sample.fuelWireOpen;
+    if (usable) {
+        if (hasFuelFilter_) {
+            fastFuelVolts_ += kFuelFastAlpha * (sample.fuelVolts - fastFuelVolts_);
+            filteredFuelVolts_ += kFuelSlowAlpha * (fastFuelVolts_ - filteredFuelVolts_);
+        } else {
+            fastFuelVolts_ = filteredFuelVolts_ = sample.fuelVolts;
+        }
+        if (std::fabs(fastFuelVolts_ - filteredFuelVolts_) > kFuelStepVolts) {
+            filteredFuelVolts_ = fastFuelVolts_;
+        }
         level = domain::interpolateFuel(calibration_.fuel, filteredFuelVolts_);
     }
-    hasFuelFilter_ = sample.fuelVoltsValid;
+    hasFuelFilter_ = usable;
     vehicle.fuelStatus = level.status;
     vehicle.fuelLiters = level.liters;
     vehicle.fuelPercent = level.liters * 100.0F / calibration_.fuel.totalTankLiters;
+}
+
+// A lost signal is "unknown", never zero: the UI then shows "--".
+void TripComputer::updateSignals(const AcquisitionSample& sample, uint32_t deltaMs) {
+    if (!calibration_.isValid()) {
+        return;
+    }
+    VehicleState& vehicle = state_.vehicle;
+    SignalFaults& faults = state_.system.faults;
+    faults = supervisor_.update(sample, vehicle, calibration_.speed.pulsesPerKm, deltaMs);
+    if (faults.speed) {
+        vehicle.speedStatus = SignalStatus::kNoSignal;
+        vehicle.speedKph = 0.0F;
+    }
+    if (faults.injector) {
+        vehicle.injectorStatus = SignalStatus::kNoSignal;
+    }
 }
 
 void TripComputer::updateTrip() {
@@ -105,36 +146,58 @@ void TripComputer::updateTrip() {
 
     trip.averageConsumptionKmL = 0.0F;
     trip.averageConsumptionValid =
-        consumption_.averageKmL(trip_.distanceKm(), trip.averageConsumptionKmL);
+        domain::ConsumptionEngine::averageKmL(averageKm_, averageLiters_,
+                                              trip.averageConsumptionKmL);
+}
 
-    trip.estimatedRangeKm = 0.0F;
-    trip.estimatedRangeValid =
-        state_.vehicle.fuelStatus == SignalStatus::kValid &&
-        range_.estimateKm(state_.vehicle.fuelLiters, trip.estimatedRangeKm);
+void TripComputer::updateRange(uint32_t deltaMs) {
+    TripState& trip = state_.trip;
+    const VehicleState& vehicle = state_.vehicle;
+    const SignalFaults& faults = state_.system.faults;
+    rangeAgeMs_ += deltaMs;
+
+    float rangeKm = 0.0F;
+    if (vehicle.fuelStatus != SignalStatus::kValid || faults.speed || faults.injector ||
+        !range_.estimateKm(vehicle.fuelLiters, rangeKm)) {
+        trip.estimatedRangeValid = false;
+        trip.estimatedRangeKm = 0.0F;
+        return;
+    }
+    if (trip.estimatedRangeValid && rangeAgeMs_ < kRangeRefreshMs &&
+        std::fabs(vehicle.fuelLiters - rangeLiters_) < kRefuelLiters) {
+        return;
+    }
+    trip.estimatedRangeValid = true;
+    trip.estimatedRangeKm = rangeKm;
+    rangeAgeMs_ = 0U;
+    rangeLiters_ = vehicle.fuelLiters;
 }
 
 void TripComputer::updateFault() {
-    const VehicleState& vehicle = state_.vehicle;
+    const SignalFaults& faults = state_.system.faults;
     FaultCode fault = FaultCode::kNone;
     if (!calibration_.isValid()) {
         fault = FaultCode::kCalibrationInvalid;
-    } else if (vehicle.fuelStatus != SignalStatus::kValid) {
+    } else if (faults.fuel) {
         fault = FaultCode::kFuelSensorOutOfRange;
-    } else if (vehicle.rpmStatus != SignalStatus::kValid) {
+    } else if (faults.rpm) {
         fault = FaultCode::kRpmSignalInvalid;
-    } else if (vehicle.speedStatus == SignalStatus::kNoSignal) {
+    } else if (faults.speed) {
         fault = FaultCode::kSpdSignalInvalid;
-    } else if (vehicle.injectorStatus == SignalStatus::kNoSignal) {
+    } else if (faults.injector) {
         fault = FaultCode::kInjectorSignalInvalid;
     }
     state_.system.lastFault = fault;
 }
 
 void TripComputer::resetTrip() {
-    // The recent average survives on purpose: range must not vanish on a trip reset.
+    // The range restarts too, so that it always agrees with the average on the display.
     trip_.reset();
     consumption_.reset();
+    averageKm_ = averageLiters_ = 0.0;
+    range_.restore(0.0, 0.0);
     updateTrip();
+    updateRange(0U);
 }
 
 void TripComputer::restore(const TripRecord& record) {
@@ -143,6 +206,8 @@ void TripComputer::restore(const TripRecord& record) {
     }
     trip_.restore(record.distanceKm, record.elapsedMs);
     consumption_.restore(record.fuelUsedLiters);
+    averageKm_ = record.averageKm;
+    averageLiters_ = record.averageLiters;
     range_.restore(record.recentKm, record.recentLiters);
     updateTrip();
 }
@@ -152,6 +217,8 @@ TripRecord TripComputer::record() const {
     record.elapsedMs = trip_.elapsedMs();
     record.distanceKm = trip_.distanceKm();
     record.fuelUsedLiters = consumption_.fuelUsedLiters();
+    record.averageKm = averageKm_;
+    record.averageLiters = averageLiters_;
     record.recentKm = range_.recentKm();
     record.recentLiters = range_.recentLiters();
     return record;

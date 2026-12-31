@@ -12,6 +12,7 @@ struct PulseReading {
     float frequencyHz = 0.0F;
     float highMs = 0.0F;
     bool active = false;
+    bool heldActive = false;  // Stuck at the active level for longer than any pulse.
 };
 
 // Turns timestamped edges into frequency, pulse width and running totals.
@@ -20,11 +21,19 @@ public:
     PulseTracker(uint32_t minPeriodUs, uint32_t timeoutUs)
         : minPeriodUs_(minPeriodUs), timeoutUs_(timeoutUs) {}
 
+    // Current pin level, for a line that never produced an edge.
+    void onLevel(bool level) { level_ = level; }
+
     void onEdge(bool level, uint64_t timestampUs) {
+        level_ = level;
+        lastEdgeUs_ = timestampUs;
         if (level) {
             onRise(timestampUs);
         } else if (high_) {
             high_ = false;
+            if (timestampUs - lastRiseUs_ > timeoutUs_) {
+                return;  // A wire coming back, not a pulse: never count it as fuel.
+            }
             lastHighUs_ = static_cast<uint32_t>(timestampUs - lastRiseUs_);
             totalHighUs_ += lastHighUs_;
         }
@@ -34,6 +43,7 @@ public:
         PulseReading reading{};
         reading.totalPulses = totalPulses_;
         reading.totalHighUs = totalHighUs_;
+        reading.heldActive = level_ && nowUs > lastEdgeUs_ && nowUs - lastEdgeUs_ > timeoutUs_;
         const uint64_t sinceRiseUs = nowUs > lastRiseUs_ ? nowUs - lastRiseUs_ : 0U;
         if (!hasRise_ || sinceRiseUs > timeoutUs_ || periodCount_ == 0U) {
             return reading;
@@ -87,11 +97,13 @@ private:
     size_t nextPeriod_ = 0U;
     size_t periodCount_ = 0U;
     uint64_t lastRiseUs_ = 0U;
+    uint64_t lastEdgeUs_ = 0U;
     uint64_t totalHighUs_ = 0U;
     uint32_t lastHighUs_ = 0U;
     uint32_t totalPulses_ = 0U;
     bool hasRise_ = false;
     bool high_ = false;
+    bool level_ = false;
 };
 
 }  // namespace corolla
