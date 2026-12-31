@@ -217,7 +217,8 @@ Esta montagem e esta calibração são só para bancada: **não ligar no carro**
 
 # Versão 0.3.0: o que mudou por causa deste relatório
 
-> Validada por testes no PC e compilada para as duas placas. **Ainda não testada na bancada.**
+> Validada por testes no PC e gravada nas duas placas em 30/12/2026. **Testada só em parte na bancada**
+> (ver "Conferência na bancada").
 > Os resultados acima são da 0.2.0. A gravação das duas placas precisa ser feita junta.
 
 | Ponto fraco | Situação na 0.3.0 |
@@ -248,17 +249,38 @@ velocidade ou sem injetor ficam fora das médias.
 Uma freada com as rodas travadas pode mostrar um aviso falso de velocidade. Ele some quando o
 carro volta a andar.
 
+## Conferência na bancada
+
+Feita em 30/12/2026 com a 0.3.0 nas duas placas, tanque em 9,9 L e `scenario highway`, pela serial.
+Interrompida a pedido do operador antes do fim.
+
+| Sinal | Como foi testado | Alerta na serial | Voltou ao normal |
+|---|---|---|---|
+| Combustível | Fio real solto 2 vezes | `FUEL`; aviso também visto na tela | Sim, sozinho, nas 2 vezes |
+| Velocidade | Simulado com `cut speed` | `SPD`, em cerca de 1 s | Sim, sozinho, em cerca de 1 s |
+| Rotação | Simulado com `cut rpm` | `RPM`, em cerca de 2 s | Sim, sozinho, em cerca de 1 s |
+| Injetor | Simulado com `cut inj` | `INJ`, em cerca de 2 s | Sim, sozinho, em cerca de 1 s |
+
+- Cada falha apontou só o sinal certo, e os outros continuaram normais.
+- `cut` deixa a linha em nível baixo, como o S3 vê um fio solto. Não testa o contato do fio.
+- Sem falha provocada, nenhum alerta apareceu. O maior período contínuo foi de cerca de 2 min 30 s,
+  menos que os 5 minutos previstos.
+- Leituras em `highway`: 100 km/h, 2800 rpm, 3,40 ms, 13,1 km/L e 128 a 131 km de autonomia com
+  9,9 L, de acordo com litros × média. Nenhum pulso perdido nem reinício inesperado.
+- `scenario idle`: 800 rpm e 2,60 ms, sem alerta nos cerca de 10 s observados.
+
 ## Conferência que falta na bancada
 
 Com `scenario highway` rodando há 1 minuto. Repor cada fio antes de soltar o próximo.
 Mexer só nos fios de sinal, nunca nos de 3V3, 5V ou GND.
 
-- [ ] As duas placas iniciam com `v0.3.0` e nenhum alerta aparece por 5 minutos
-- [ ] Soltar o fio de sinal da velocidade (S3 GPIO6): alerta `Velocidade`
-- [ ] Soltar o da rotação (GPIO7): alerta `Rotação`
-- [ ] Soltar o do injetor (GPIO15): alerta `Injetor`
-- [ ] Soltar o do combustível (GPIO1): alerta `Boia`
-- [ ] Recolocar cada fio: o alerta some sozinho
+- [x] As duas placas iniciam com `v0.3.0`
+- [ ] Nenhum alerta aparece por 5 minutos seguidos (interrompido)
+- [ ] Soltar o fio de sinal da velocidade (S3 GPIO6): alerta `Velocidade` (só simulado com `cut`)
+- [ ] Soltar o da rotação (GPIO7): alerta `Rotação` (só simulado com `cut`)
+- [ ] Soltar o do injetor (GPIO15): alerta `Injetor` (só simulado com `cut`)
+- [x] Soltar o do combustível (GPIO1): alerta `Boia`
+- [ ] Recolocar cada fio: o alerta some sozinho (feito no combustível; nos outros, simulado)
 - [ ] Girar o potenciômetro de ponta a ponta: nenhum alerta `Boia`
 - [ ] `scenario deceleration`, `city`, `light` e `heavy`, 3 minutos cada: nenhum alerta
 - [ ] Zerar a viagem em `heavy`: em 2 minutos, autonomia próxima de litros × média da tela
