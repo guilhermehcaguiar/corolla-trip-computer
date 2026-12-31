@@ -159,9 +159,46 @@ zerar a viagem, ela ainda mostrava 49 km em vez de cerca de 41 km.
 **A autonomia deve se atualizar a cada minuto, acompanhando a média de consumo.** Ainda **não atendido**
 no firmware 0.2.0. Sem mudança no código, o atraso também acontecerá no carro.
 
+## Pontos fracos encontrados
+
+1. **Autonomia lenta:** demora a acompanhar o consumo, porque dá mais peso aos últimos 10 km.
+2. **Zerar a viagem não zera o consumo recente:** a média recomeça, mas a autonomia continua usando
+   valores antigos, sem nenhum aviso na tela.
+3. **Velocidade atrasada** ao sair do zero e nas trocas de cenário.
+4. **Autonomia e consumo não aparecem na serial:** só dá para conferir pela tela ou lendo a memória.
+5. **Falha da tela não é detectada:** o S3 só envia dados ao OLED. Com a tela apagada, a serial mostra
+   tudo normal.
+6. **Modo inicial do C3 irreal para consumo:** `ref` equivale a 62,5 km/L e distorce a média e a
+   autonomia se ficar ligado.
+7. **O C3 volta ao modo `ref` quando reinicia,** o que aconteceu ao abrir a porta serial.
+8. **Não há cenário de trânsito no C3:** os usados aqui rodam por um programa no PC, fora do repositório.
+9. **Combustível oscila cerca de 1 L** com a bancada parada, o que também mexe na autonomia.
+
+## Melhorias a fazer
+
+Sugestões ainda não implementadas, em ordem de prioridade:
+
+| Prioridade | Melhoria | Resolve |
+|---|---|---|
+| 1 | Atualizar a autonomia na tela a cada minuto, usando o consumo dos últimos 2 a 3 km | 1 |
+| 1 | Recomeçar o cálculo da autonomia ao zerar a viagem | 2 |
+| 2 | Mostrar médias, consumo recente e autonomia na serial | 4 |
+| 2 | Separar o atraso de velocidade do C3 e do S3 e corrigir | 3 |
+| 3 | Criar no C3 os cenários de trânsito pesado e leve, com esticadas de 4 a 5 mil rpm | 8 |
+| 3 | Iniciar o C3 em um modo com consumo realista, mantendo `ref` só para conferir sinais | 6, 7 |
+| 3 | Suavizar mais a leitura de combustível | 9 |
+
+- **Por que não usar só o último minuto:** parado em um semáforo longo, o consumo seria 0 km/L e a
+  autonomia cairia a zero.
+- **Falha da tela (5):** sem melhoria definida. O firmware não recebe resposta do OLED, então a
+  conferência continua visual.
+- **Antes do carro:** além dessas melhorias, faltam a calibração com medições reais e a placa final com
+  proteção automotiva.
+
 ## Conclusão
 
-A bancada está funcionando, com dois pontos em aberto:
+A bancada está funcionando. Os dois principais pontos em aberto estão abaixo; a lista completa está em
+"Pontos fracos encontrados" e "Melhorias a fazer".
 
 - **Placas:** S3 e C3 gravados com a versão 0.2.0 e se comunicando.
 - **Comandos do C3:** todos testados; os inválidos são recusados.
