@@ -117,3 +117,17 @@ Conferidos visualmente pelo operador:
 - Toque curto no botão direito avança a tela; no esquerdo, volta.
 - Os toques longos funcionam.
 - O toque simultâneo nos dois botões funciona.
+
+## Conclusão
+
+A bancada está funcionando, sem testes pendentes nesta lista:
+
+- **Placas:** S3 e C3 gravados com a versão 0.2.0 e se comunicando.
+- **Comandos do C3:** todos testados; os inválidos são recusados.
+- **Tela, botões e combustível:** funcionando.
+
+**Em aberto:** o atraso na velocidade ao sair do zero ou trocar de cenário. Não impede o uso da
+bancada, mas deve ser investigado antes de qualquer uso no carro. Parte do atraso provavelmente
+vem do simulador, então o primeiro passo é separar o que é do C3 e o que é do S3.
+
+Esta montagem e esta calibração são só para bancada: **não ligar no carro**.
