@@ -230,6 +230,8 @@ void test_normal_driving_raises_no_fault() {
     bench.run(5.0F, 0.0F, 0.0F, 0.0F, 0.0F);         // Key on, engine off.
     bench.run(20.0F, 0.0F, 26.7F, 13.3F, 2.6F);      // Idle.
     bench.run(8.0F, 0.0F, 120.0F, 60.0F, 3.0F);      // Revving while parked.
+    bench.run(2.0F, 0.0F, 70.0F, 0.0F, 0.0F);        // Fuel cut as the revs fall.
+    bench.run(600.0F, 0.0F, 26.7F, 13.3F, 2.6F);     // Ten minutes at a red light.
     bench.run(30.0F, 16.667F, 93.333F, 46.667F, 3.4F);
     bench.run(50.0F, 16.667F, 93.333F, 0.0F, 0.0F);  // Long descent in fuel cut.
     for (float kph = 100.0F; kph > 0.0F; kph -= 3.5F) {  // Hard braking, 35 km/h per second.
@@ -238,6 +240,18 @@ void test_normal_driving_raises_no_fault() {
     bench.run(20.0F, 0.0F, 26.7F, 13.3F, 2.6F);
     bench.run(5.0F, 0.0F, 0.0F, 0.0F, 0.0F);  // Key off.
     TEST_ASSERT_FALSE(bench.anyFault);
+}
+
+void test_slow_speed_wire_loss_shows_up_when_the_car_moves() {
+    Bench bench;
+    bench.run(60.0F, 0.0F, 26.7F, 13.3F, 2.6F);  // Stopped: nothing to tell yet.
+    TEST_ASSERT_FALSE(bench.state.system.faults.any());
+    bench.run(15.0F, 0.0F, 60.0F, 30.0F, 4.0F);  // Pulling away without speed pulses.
+    TEST_ASSERT_FALSE(bench.state.system.faults.any());
+    bench.run(4.5F, 0.0F, 60.0F, 0.0F, 0.0F);  // Engine braking proves the movement.
+    TEST_ASSERT_TRUE(bench.state.system.faults.speed);
+    bench.run(30.0F, 0.0F, 26.7F, 13.3F, 2.6F);  // Still broken at the next light.
+    TEST_ASSERT_TRUE(bench.state.system.faults.speed);
 }
 
 void test_loose_injector_does_not_poison_the_averages() {
@@ -286,6 +300,7 @@ int main() {
     RUN_TEST(test_fuel_ripple_is_smoothed);
     RUN_TEST(test_loose_wires_raise_a_fault_within_a_second);
     RUN_TEST(test_normal_driving_raises_no_fault);
+    RUN_TEST(test_slow_speed_wire_loss_shows_up_when_the_car_moves);
     RUN_TEST(test_loose_injector_does_not_poison_the_averages);
     RUN_TEST(test_uncalibrated_unit_shows_nothing);
     RUN_TEST(test_fuel_curve_falling_and_limits);

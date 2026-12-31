@@ -118,6 +118,11 @@ void test_all_screens_fit() {
     draw("17_alerta", faulty, alert);
     faulty.system.faults = {true, true, true, true};
     draw("18_alertas", faulty, alert);
+
+    UiView summary = at(Screen::kMain);
+    summary.tripSummary = true;
+    draw("19_resumo", sampleState(), summary);
+    draw("19_resumo_max", extremeState(), summary);
     for (int i = 0; i < 12; ++i) {
         draw((std::string(kNames[i]) + "_falha").c_str(), faulty, at(static_cast<Screen>(i)));
     }
@@ -186,6 +191,46 @@ void test_display_off_wakes_without_acting() {
     TEST_ASSERT_TRUE(ui.view().screen == Screen::kMain);
 }
 
+void test_summary_keeps_the_trip_unless_right_is_pressed() {
+    UiController ui;
+    ui.offerTripSummary();
+    ui.tick(UiController::kBootEndMs);
+    TEST_ASSERT_TRUE(ui.view().tripSummary);
+    ui.tick(UiController::kBootEndMs + UiController::kSummaryMs - 1U);
+    TEST_ASSERT_TRUE(ui.view().tripSummary);
+    ui.tick(UiController::kBootEndMs + UiController::kSummaryMs);
+    TEST_ASSERT_FALSE(ui.view().tripSummary);
+    TEST_ASSERT_TRUE(ui.onEvent(UiEvent::kRightShort, 20000U) == UiAction::kNone);
+
+    UiController left = booted();
+    left.offerTripSummary();
+    TEST_ASSERT_TRUE(left.onEvent(UiEvent::kLeftShort, 3000U) == UiAction::kNone);
+    TEST_ASSERT_FALSE(left.view().tripSummary);
+    TEST_ASSERT_TRUE(left.view().screen == Screen::kMain);
+
+    UiController right = booted();
+    right.offerTripSummary();
+    SignalFaults faults{};
+    faults.fuel = true;
+    right.setFaults(faults);
+    right.tick(60000U);  // The alert comes first and does not consume the summary.
+    TEST_ASSERT_TRUE(right.onEvent(UiEvent::kRightShort, 60000U) == UiAction::kNone);
+    TEST_ASSERT_TRUE(right.view().tripSummary);
+    TEST_ASSERT_TRUE(right.onEvent(UiEvent::kRightShort, 60100U) == UiAction::kResetTrip);
+}
+
+void test_diagnostics_is_clean_when_stopped_at_a_light() {
+    const auto frame = [](SignalStatus speed) {
+        DashboardState state = sampleState();
+        state.vehicle.speedStatus = speed;
+        renderScreen(&display, state, at(Screen::kDiagnostics), makeBenchCalibration());
+        const uint8_t* const buffer = u8g2_GetBufferPtr(&display);
+        return std::string(buffer, buffer + 1024);
+    };
+    TEST_ASSERT_TRUE(frame(SignalStatus::kNoPulses) == frame(SignalStatus::kValid));
+    TEST_ASSERT_FALSE(frame(SignalStatus::kNoSignal) == frame(SignalStatus::kValid));
+}
+
 void test_new_fault_opens_an_alert_that_any_button_closes() {
     UiController ui = booted();
     SignalFaults faults{};
@@ -231,6 +276,8 @@ int main() {
     RUN_TEST(test_carousel_wraps_both_ways);
     RUN_TEST(test_reset_needs_confirmation);
     RUN_TEST(test_display_off_wakes_without_acting);
+    RUN_TEST(test_summary_keeps_the_trip_unless_right_is_pressed);
+    RUN_TEST(test_diagnostics_is_clean_when_stopped_at_a_light);
     RUN_TEST(test_new_fault_opens_an_alert_that_any_button_closes);
     RUN_TEST(test_menu_reaches_settings_and_back);
     return UNITY_END();

@@ -10,7 +10,9 @@ namespace corolla {
 
 // Tells a loose wire from a legitimate silence (stopped car, fuel cut, engine off).
 // Hardware free. A fault stays until the signal returns.
-// Not detectable: a speed wire that comes loose at low speed (until the engine revs),
+// No speed pulses means "stopped" until something proves that the car is moving: an
+// impossible stop, engine braking, or a long time at driving rpm.
+// Not detectable: a speed wire that comes loose at low speed (until one of the above),
 // and any wire while the engine is off, except fuel.
 // TODO(open_question): every limit below is a bench choice, to confirm on the vehicle.
 class SignalSupervisor {
@@ -42,6 +44,8 @@ public:
     static constexpr float kMaxBrakingKphPerS = 43.0F;  // About 1.2 g.
     static constexpr float kDrivingRpm = 2500.0F;
     static constexpr uint32_t kRevvingLimitMs = 10000U;
+    static constexpr float kEngineBrakingRpm = 1200.0F;  // Above idle.
+    static constexpr uint32_t kEngineBrakingLimitMs = 3000U;
     static constexpr float kMovingKph = 10.0F;
     static constexpr uint32_t kNoRpmLimitMs = 3000U;
     static constexpr uint32_t kFuelCutLimitMs = 60000U;
@@ -58,6 +62,7 @@ private:
             lastSpeedKph_ = sample.speed.active ? vehicle.speedKph : 0.0F;
             silentMs_ = 0U;
             revvingMs_ = 0U;
+            engineBrakingMs_ = 0U;
             faults_.speed = false;
             return;
         }
@@ -72,6 +77,14 @@ private:
                 faults_.speed = true;
             }
         }
+        // Only the wheels can keep the engine turning without fuel: the car is moving.
+        const bool engineBraking = static_cast<float>(vehicle.rpm) >= kEngineBrakingRpm &&
+                                   !sample.injector.active && !sample.injector.heldActive &&
+                                   !sample.speed.active;
+        engineBrakingMs_ = engineBraking ? add(engineBrakingMs_, deltaMs) : 0U;
+        if (engineBrakingMs_ >= kEngineBrakingLimitMs) {
+            faults_.speed = true;
+        }
         if (revvingMs_ >= kRevvingLimitMs) {
             faults_.speed = true;
         }
@@ -82,6 +95,7 @@ private:
     float lastSpeedKph_ = 0.0F;
     uint32_t silentMs_ = 0U;
     uint32_t revvingMs_ = 0U;
+    uint32_t engineBrakingMs_ = 0U;
     uint32_t rollingMs_ = 0U;
     uint32_t dryMs_ = 0U;
     uint32_t onlyInjectionMs_ = 0U;

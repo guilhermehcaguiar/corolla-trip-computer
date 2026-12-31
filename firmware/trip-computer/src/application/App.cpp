@@ -19,6 +19,7 @@ constexpr uint32_t kLogPeriodMs = 1000U;
 // Flash wear: at most one write per minute, and only when the trip moved.
 constexpr uint32_t kCheckpointMs = 60000U;
 constexpr double kCheckpointMinKm = 0.05;
+constexpr double kSummaryMinKm = 0.1;  // Shorter trips have no average yet.
 constexpr uint8_t kInjectorIndex = static_cast<uint8_t>(PulseChannel::kInjector);
 constexpr uint8_t kContrastDay = 255U;
 constexpr uint8_t kContrastNight = 40U;
@@ -50,6 +51,9 @@ void App::start() {
     if (store_.load(record)) {
         computer_.restore(record);
         ESP_LOGI(LogTag::kNvs, "trip restored: %.2f km", record.distanceKm);
+        if (record.distanceKm >= kSummaryMinKm) {
+            ui_.offerTripSummary();
+        }
     }
 
     sampleBox_ = xQueueCreate(1U, sizeof(AcquisitionSample));

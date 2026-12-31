@@ -38,6 +38,7 @@ struct UiView {
     Brightness brightness = Brightness::kAuto;
     bool confirmReset = false;
     bool alert = false;
+    bool tripSummary = false;
     bool displayOn = true;
 };
 
@@ -51,11 +52,15 @@ public:
     void tick(uint32_t nowMs);
     // A new fault opens the alert at once, even with the display off. Any button closes it.
     void setFaults(const SignalFaults& faults);
+    // After the splash, shows the restored trip: right resets it, anything else (or
+    // nothing for kSummaryMs) keeps counting on top of it.
+    void offerTripSummary() { view_.tripSummary = true; }
     const UiView& view() const { return view_; }
 
     static constexpr uint32_t kDotsEndMs = 500U;
     static constexpr uint32_t kLogoEndMs = 1300U;
     static constexpr uint32_t kBootEndMs = 2000U;
+    static constexpr uint32_t kSummaryMs = 10000U;
     static constexpr uint32_t kConfirmTimeoutMs = 6000U;
     static constexpr uint8_t kMenuCount = 4U;
     static constexpr uint8_t kSettingsCount = 3U;
@@ -67,6 +72,7 @@ private:
 
     UiView view_{};
     SignalFaults faults_{};
+    uint32_t summaryStartMs_ = 0U;
     uint32_t confirmStartMs_ = 0U;
 };
 

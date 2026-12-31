@@ -18,6 +18,13 @@ void UiController::tick(uint32_t nowMs) {
                      : nowMs < kLogoEndMs ? BootStage::kLogo
                      : nowMs < kBootEndMs ? BootStage::kModel
                                           : BootStage::kDone;
+        summaryStartMs_ = nowMs;
+    }
+    if (view_.alert) {
+        summaryStartMs_ = nowMs;  // The summary waits behind the alert.
+    }
+    if (view_.tripSummary && nowMs - summaryStartMs_ >= kSummaryMs) {
+        view_.tripSummary = false;
     }
     if (view_.confirmReset && nowMs - confirmStartMs_ >= kConfirmTimeoutMs) {
         view_.confirmReset = false;
@@ -42,6 +49,10 @@ UiAction UiController::onEvent(UiEvent event, uint32_t nowMs) {
     if (view_.alert) {
         view_.alert = false;
         return UiAction::kNone;
+    }
+    if (view_.tripSummary) {
+        view_.tripSummary = false;
+        return event == UiEvent::kRightShort ? UiAction::kResetTrip : UiAction::kNone;
     }
     if (!view_.displayOn) {
         view_.displayOn = true;  // The first press only wakes the display.

@@ -245,10 +245,9 @@ const char* describe(SignalStatus status) {
     switch (status) {
         case SignalStatus::kNoSignal:
             return "sem sinal";
-        case SignalStatus::kNoPulses:
-            return "sem pulso";
         case SignalStatus::kOutOfRange:
             return "fora da faixa";
+        case SignalStatus::kNoPulses:
         case SignalStatus::kValid:
             break;
     }
@@ -267,7 +266,8 @@ void drawDiagnostics(Canvas& canvas, const VehicleState& vehicle) {
                              {"Boia", vehicle.fuelStatus}};
     int baseline = 25;
     for (const Entry& entry : entries) {
-        if (entry.status != SignalStatus::kValid) {
+        // Without pulses the car is stopped or in fuel cut; a loose wire is "no signal".
+        if (!known(entry.status)) {
             canvas.left(kText, 2, baseline, entry.name);
             canvas.right(kText, kWidth - 2, baseline, describe(entry.status));
             baseline += 10;
@@ -388,6 +388,24 @@ void drawAlert(Canvas& canvas, const SignalFaults& faults) {
     canvas.center(kText, 64, 60, "Fio solto? Verifique");
 }
 
+void drawTripSummary(Canvas& canvas, const TripState& trip) {
+    Text text;
+    header(canvas, icons::kRoad, "Última viagem");
+    format(text, true, trip.distanceKm);
+    canvas.left(kSmall, canvas.left(kValue, 2, 30, text) + 3, 30, "km");
+    formatDuration(text, trip.elapsedSeconds);
+    canvas.right(kSmall, kWidth - 2, 30, "h");
+    canvas.right(kValue, kWidth - 10, 30, text);
+    format(text, trip.averageConsumptionValid, trip.averageConsumptionKmL);
+    canvas.left(kSmall, canvas.left(kValue, 2, 45, text) + 3, 45, "km/L");
+    format(text, true, trip.averageSpeedKph, 0.0F);
+    canvas.right(kSmall, kWidth - 2, 45, "km/h");
+    canvas.right(kValue, kWidth - 25, 45, text);
+    canvas.hline(0, 49, kWidth);
+    canvas.left(kText, 2, 61, "< Continuar");
+    canvas.right(kText, kWidth - 2, 61, "Zerar >");
+}
+
 void drawConfirm(Canvas& canvas) {
     canvas.frame(4, 8, 120, 48);
     canvas.center(kTitle, 64, 24, "Zerar a viagem?");
@@ -413,6 +431,10 @@ bool renderScreen(u8g2_struct* u8g2, const DashboardState& state, const UiView& 
     }
     if (view.alert) {
         drawAlert(canvas, state.system.faults);
+        return canvas.fits();
+    }
+    if (view.tripSummary) {
+        drawTripSummary(canvas, state.trip);
         return canvas.fits();
     }
     if (view.confirmReset) {
